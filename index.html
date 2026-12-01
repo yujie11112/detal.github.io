@@ -4,1696 +4,824 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>花蓮農業智慧管理平台</title>
+<title>花蓮智慧農業管理平台</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap');
-
 :root {
-    --green:#173f35;
-    --green2:#285d49;
-    --accent:#76a889;
-    --bg:#f4f6f1;
-    --white:#fff;
-    --text:#26372e;
-    --muted:#849087;
-    --border:#e9eee8;
-    --shadow:0 5px 25px rgba(28,58,42,.055);
-}
-
-* {
-    box-sizing:border-box;
-}
-
-body {
-    margin:0;
-    background:var(--bg);
-    color:var(--text);
-    font-family:'Noto Sans TC',sans-serif;
-}
-
-button,input,select {
-    font:inherit;
-}
-
-button {
-    cursor:pointer;
-    transition:.2s;
-}
-
-.app {
-    display:flex;
-    min-height:100vh;
-}
-
-/* SIDEBAR */
-
-.sidebar {
-    width:250px;
-    background:var(--green);
-    color:white;
-    padding:27px 18px;
-    position:fixed;
-    top:0;
-    bottom:0;
-    left:0;
-    display:flex;
-    flex-direction:column;
-    z-index:10;
-}
-
-.logo {
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:5px 10px 35px;
-}
-
-.logo-icon {
-    width:43px;
-    height:43px;
-    background:#386b52;
-    border-radius:14px;
-    display:grid;
-    place-items:center;
-    font-size:24px;
-}
-
-.logo h2 {
-    font-size:16px;
-    margin:0;
-}
-
-.logo small {
-    display:block;
-    color:#a9c5b3;
-    font-size:10px;
-    margin-top:4px;
-}
-
-.menu-title {
-    color:#91ae9d;
-    font-size:10px;
-    letter-spacing:2px;
-    padding:10px 12px;
-}
-
-.nav button {
-    width:100%;
-    border:0;
-    background:transparent;
-    color:#c1d2c6;
-    padding:13px 14px;
-    text-align:left;
-    border-radius:11px;
-    margin:3px 0;
-    font-size:13px;
-    display:flex;
-    align-items:center;
-    gap:12px;
-}
-
-.nav button:hover,
-.nav button.active {
-    background:#315e49;
-    color:white;
-}
-
-.nav button.active {
-    box-shadow:inset 3px 0 #9ac5a7;
-}
-
-.nav-icon {
-    font-size:18px;
-    width:23px;
-    text-align:center;
-}
-
-.sidebar-bottom {
-    margin-top:auto;
-    padding:15px;
-    background:#285340;
-    border-radius:13px;
-}
-
-.sidebar-bottom small {
-    color:#b3cdbb;
-}
-
-.sidebar-bottom p {
-    font-size:12px;
-    line-height:1.7;
-}
-
-/* MAIN */
-
-main {
-    width:calc(100% - 250px);
-    margin-left:250px;
-    padding:30px 38px;
-    max-width:1650px;
-}
-
-.header {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:27px;
-}
-
-.header small {
-    color:var(--muted);
-    letter-spacing:1px;
-    font-size:10px;
-}
-
-.header h1 {
-    font-size:25px;
-    margin:5px 0 0;
-}
-
-.header-right {
-    display:flex;
-    align-items:center;
-    gap:13px;
-}
-
-.date-box {
-    background:white;
-    border:1px solid var(--border);
-    padding:10px 15px;
-    border-radius:12px;
-    font-size:12px;
-}
-
-.avatar {
-    background:#dceade;
-    color:var(--green);
-    width:39px;
-    height:39px;
-    border-radius:50%;
-    display:grid;
-    place-items:center;
-    font-weight:bold;
-}
-
-/* PAGE */
-
-.page {
-    display:none;
-    animation:fade .3s ease;
-}
-
-.page.active {
-    display:block;
-}
-
-@keyframes fade {
-    from {opacity:0;transform:translateY(8px)}
-    to {opacity:1;transform:translateY(0)}
-}
-
-/* HERO */
-
-.hero {
-    background:linear-gradient(115deg,#173f35,#397253);
-    border-radius:20px;
-    padding:30px 32px;
-    color:white;
-    position:relative;
-    overflow:hidden;
-    margin-bottom:23px;
-}
-
-.hero:after {
-    content:"🌿";
-    position:absolute;
-    right:55px;
-    top:-20px;
-    font-size:150px;
-    opacity:.12;
-}
-
-.hero small {
-    color:#b9d8c2;
-    letter-spacing:2px;
-}
-
-.hero h2 {
-    font-size:24px;
-    margin:12px 0;
-}
-
-.hero p {
-    color:#d5e6d9;
-    font-size:13px;
-    line-height:1.9;
-}
-
-.hero button {
-    border:0;
-    background:#e8f1e8;
-    color:#24513d;
-    border-radius:9px;
-    padding:10px 17px;
-    font-weight:600;
-    margin-top:8px;
-}
-
-/* STATISTICS */
-
-.stats {
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:17px;
-    margin-bottom:22px;
-}
-
-.stat {
-    background:white;
-    padding:21px;
-    border-radius:16px;
-    border:1px solid var(--border);
-    box-shadow:var(--shadow);
-}
-
-.stat-top {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    color:var(--muted);
-    font-size:12px;
-}
-
-.stat-icon {
-    width:38px;
-    height:38px;
-    border-radius:12px;
-    background:#edf5ee;
-    display:grid;
-    place-items:center;
-    font-size:19px;
-}
-
-.stat strong {
-    display:block;
-    font-size:27px;
-    margin:13px 0 4px;
-    color:var(--green);
-}
-
-.stat small {
-    color:var(--muted);
-    font-size:11px;
-}
-
-/* CARDS */
-
-.grid2 {
-    display:grid;
-    grid-template-columns:1.25fr .75fr;
-    gap:18px;
-}
-
-.card {
-    background:white;
-    border-radius:17px;
-    padding:23px;
-    border:1px solid var(--border);
-    box-shadow:var(--shadow);
-    margin-bottom:18px;
-}
-
-.card-title {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:18px;
-}
-
-.card-title h3 {
-    margin:0;
-    font-size:16px;
-}
-
-.card-title small {
-    color:var(--muted);
-    font-size:11px;
-}
-
-/* FARM GRID */
-
-.farm-grid {
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:11px;
-}
-
-.farm-item {
-    border-radius:13px;
-    padding:16px 8px;
-    text-align:center;
-    cursor:pointer;
-    border:1px solid transparent;
-    transition:.2s;
-}
-
-.farm-item:hover {
-    transform:translateY(-3px);
-    box-shadow:var(--shadow);
-}
-
-.farm-item strong {
-    display:block;
-    margin:7px 0;
-    font-size:14px;
-}
-
-.farm-item small {
-    font-size:10px;
-}
-
-.farm-item .emoji {
-    font-size:23px;
-}
-
-.safe {
-    background:#edf7ef;
-    border-color:#d5ead9;
-    color:#39734b;
-}
-
-.warn {
-    background:#fff7e9;
-    border-color:#f5e5c3;
-    color:#aa792c;
-}
-
-.danger {
-    background:#fff0ee;
-    border-color:#f2d8d4;
-    color:#bc6256;
-}
-
-/* INFO */
-
-.activity {
-    display:flex;
-    gap:12px;
-    margin:16px 0;
-    font-size:12px;
-    line-height:1.7;
-}
-
-.activity-icon {
-    width:30px;
-    height:30px;
-    background:#edf5ee;
-    border-radius:10px;
-    display:grid;
-    place-items:center;
-    flex-shrink:0;
-}
-
-/* PAGE CONTENT */
-
-.section-heading {
-    margin-bottom:20px;
-}
-
-.section-heading h2 {
-    font-size:21px;
-    margin:0 0 6px;
-}
-
-.section-heading p {
-    font-size:12px;
-    color:var(--muted);
-}
-
-.controls {
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    margin:15px 0;
-}
-
-input,select {
-    padding:11px 13px;
-    border:1px solid var(--border);
-    border-radius:9px;
-    background:#fbfcfa;
-    color:var(--text);
-    outline:none;
-    min-width:120px;
-}
-
-input:focus,select:focus {
-    border-color:#7fae8c;
-}
-
-.btn {
-    border:0;
-    padding:10px 16px;
-    border-radius:9px;
-    font-size:12px;
-    font-weight:600;
-}
-
-.btn-primary {
-    background:var(--green2);
-    color:white;
-}
-
-.btn-primary:hover {
-    background:#397858;
-}
-
-.btn-light {
-    background:#eef4ee;
-    color:#315d43;
-}
-
-.btn-danger {
-    background:#fff0ee;
-    color:#b95b51;
-}
-
-.result {
-    background:#f1f6f1;
-    border:1px solid #e0ebe0;
-    border-radius:12px;
-    padding:16px;
-    font-size:12px;
-    line-height:1.9;
-    white-space:pre-line;
-    margin-top:15px;
-}
-
-/* TABLE */
-
-.table-wrap {
-    overflow-x:auto;
-}
-
-table {
-    width:100%;
-    border-collapse:collapse;
-    font-size:12px;
-    min-width:500px;
-}
-
-th {
-    background:#f5f8f4;
-    color:#738078;
-    font-weight:500;
-    text-align:left;
-}
-
-th,td {
-    padding:15px 12px;
-    border-bottom:1px solid var(--border);
-}
-
-td {
-    color:#405247;
-}
-
-.status {
-    padding:5px 10px;
-    border-radius:20px;
-    font-size:10px;
-    background:#edf6ee;
-    color:#3d8151;
-}
-
-/* ALGORITHM CARDS */
-
-.algorithm-grid {
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:13px;
-}
-
-.algorithm {
-    background:#f8faf7;
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:17px;
-}
-
-.algorithm span {
-    font-size:22px;
-}
-
-.algorithm h4 {
-    font-size:13px;
-    margin:10px 0 5px;
-}
-
-.algorithm p {
-    font-size:11px;
-    color:var(--muted);
-    line-height:1.7;
-}
-
-/* TREE */
-
-.tree {
-    text-align:center;
-    padding:15px;
-    overflow-x:auto;
-}
-
-.tree-level {
-    display:flex;
-    justify-content:center;
-    gap:30px;
-    margin:15px 0;
-}
-
-.node {
-    background:#e9f4eb;
-    border:1px solid #c9dfce;
-    border-radius:50%;
-    width:48px;
-    height:48px;
-    display:grid;
-    place-items:center;
-    color:#326345;
-    font-size:11px;
-    font-weight:bold;
-}
-
-/* FOOTER */
-
-.footer {
-    text-align:center;
-    color:#a0aaa2;
-    font-size:10px;
-    padding:25px;
-}
-
-/* RESPONSIVE */
-
-@media(max-width:1100px) {
-    .stats {
-        grid-template-columns:repeat(2,1fr);
-    }
-
-    .grid2 {
-        grid-template-columns:1fr;
-    }
-}
-
-@media(max-width:750px) {
-    .sidebar {
-        position:relative;
-        width:100%;
-        height:auto;
-        padding:12px;
-    }
-
-    .app {
-        display:block;
-    }
-
-    .logo {
-        padding:5px 8px 12px;
-    }
-
-    .nav {
-        display:flex;
-        overflow-x:auto;
-    }
-
-    .menu-title,.sidebar-bottom {
-        display:none;
-    }
-
-    .nav button {
-        width:auto;
-        white-space:nowrap;
-        padding:10px;
-    }
-
-    main {
-        margin:0;
-        width:100%;
-        padding:20px 15px;
-    }
-
-    .header h1 {
-        font-size:20px;
-    }
-
-    .farm-grid {
-        grid-template-columns:repeat(2,1fr);
-    }
-
-    .algorithm-grid {
-        grid-template-columns:1fr 1fr;
-    }
-
-    .hero:after {
-        right:-20px;
-        font-size:100px;
-    }
-}
-
-@media(max-width:420px) {
-    .stats {
-        gap:9px;
-    }
-
-    .stat {
-        padding:13px;
-    }
-
-    .stat strong {
-        font-size:22px;
-    }
-
-    .algorithm-grid {
-        grid-template-columns:1fr;
-    }
-
-    .date-box {
-        display:none;
-    }
+  --green:#23965b;
+  --dark:#17633d;
+  --light:#eaf6ee;
+  --bg:#f4f7f5;
+  --text:#25372d;
+  --muted:#829188;
+  --border:#e8eee9;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Noto Sans TC",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:245px;
+  background:#fff;
+  border-right:1px solid var(--border);
+  padding:26px 18px;
+  position:fixed;
+  top:0;bottom:0;left:0;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+}
+.logo{
+  display:flex;align-items:center;gap:12px;
+  padding:5px 8px 30px;
+}
+.logo-icon{
+  width:43px;height:43px;border-radius:13px;
+  background:var(--green);color:white;
+  display:grid;place-items:center;font-size:23px;
+}
+.logo h2{font-size:17px;margin:0}
+.logo small{font-size:10px;color:var(--muted)}
+.menu-title{
+  font-size:10px;letter-spacing:2px;
+  color:#a4b0a8;padding:12px 12px;
+}
+.nav{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 14px;margin-bottom:5px;
+  border-radius:10px;color:#64736a;
+  font-size:13px;cursor:pointer;
+  transition:.2s;
+}
+.nav:hover,.nav.active{
+  background:#eaf6ee;color:var(--green);
+  font-weight:700;
+}
+.nav span{font-size:17px}
+.sidebar-bottom{margin-top:auto}
+.profile{
+  display:flex;align-items:center;gap:10px;
+  border-top:1px solid var(--border);
+  padding:18px 5px 0;
+}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:#dcefe2;display:grid;place-items:center;
+}
+.profile b{font-size:12px}
+.profile small{display:block;color:var(--muted);font-size:10px}
+
+/* Main */
+.main{
+  margin-left:245px;width:calc(100% - 245px);
+  padding:28px 34px 50px;
+  max-width:1700px;
+}
+.topbar{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:28px;
+}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.breadcrumb b{color:var(--green)}
+.top-actions{display:flex;align-items:center;gap:13px}
+.date{font-size:12px;color:var(--muted)}
+.user-circle{
+  width:36px;height:36px;border-radius:50%;
+  background:#e0efe4;display:grid;place-items:center;
+}
+.page{display:none}
+.page.active{display:block}
+.heading{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:23px;
+}
+.heading h1{font-size:25px;margin:0 0 7px}
+.heading p{font-size:12px;color:var(--muted);margin:0}
+.eyebrow{
+  color:var(--green);font-size:10px;
+  letter-spacing:2px;font-weight:700;
+}
+.btn{
+  background:var(--green);color:white;
+  border-radius:8px;padding:10px 16px;
+  font-size:12px;font-weight:600;
+}
+.btn:hover{background:var(--dark)}
+.btn-outline{
+  background:white;color:var(--green);
+  border:1px solid #cfe6d6;
+}
+.btn-light{
+  background:#edf6ef;color:var(--green);
+  border-radius:8px;padding:9px 13px;font-size:12px;
+}
+.card{
+  background:white;border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+  box-shadow:0 3px 15px rgba(30,80,50,.025);
+}
+.card-title{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:17px;
+}
+.card-title h3{font-size:14px;margin:0}
+.card-title small{color:var(--muted);font-size:10px}
+.grid{display:grid;gap:17px}
+.stats{grid-template-columns:repeat(4,1fr);margin-bottom:18px}
+.stat{padding:19px}
+.stat-top{display:flex;justify-content:space-between}
+.stat-icon{
+  width:37px;height:37px;border-radius:11px;
+  background:#eaf6ee;display:grid;place-items:center;
+  font-size:19px;
+}
+.stat h2{font-size:25px;margin:15px 0 5px}
+.stat p{font-size:11px;color:var(--muted);margin:0}
+.green-text{color:var(--green)}
+
+/* Dashboard */
+.dashboard-grid{
+  grid-template-columns:1.65fr 1fr;
+  margin-bottom:18px;
+}
+.field-map{
+  min-height:315px;
+  background:#f0f6ed;border-radius:12px;
+  padding:17px;position:relative;overflow:hidden;
+}
+.field-map svg{width:100%;height:260px}
+.field-shape{cursor:pointer;stroke:white;stroke-width:3}
+.field-shape:hover{stroke:#17633d;stroke-width:5}
+.field-label{font-size:11px;fill:#fff;font-weight:bold;pointer-events:none}
+.map-legend{
+  display:flex;gap:15px;flex-wrap:wrap;
+  font-size:10px;color:#718078;
+}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.activity{display:flex;gap:12px;margin:17px 0}
+.activity-icon{
+  width:32px;height:32px;flex-shrink:0;
+  border-radius:10px;background:#edf7ef;
+  display:grid;place-items:center;
+}
+.activity b{font-size:12px}
+.activity p{font-size:10px;color:var(--muted);margin:5px 0}
+
+/* Field cards */
+.field-grid{grid-template-columns:repeat(4,1fr)}
+.field-item{cursor:pointer;transition:.2s}
+.field-item:hover{transform:translateY(-3px)}
+.field-item h3{font-size:14px;margin:0 0 12px}
+.status{
+  display:inline-block;padding:5px 9px;
+  border-radius:20px;font-size:10px;
+}
+.good{background:#e6f6eb;color:#23965b}
+.warn{background:#fff2db;color:#c78a26}
+.bad{background:#fde9e7;color:#d55b50}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{
+  background:#f6f8f6;color:#829188;
+  font-size:11px;text-align:left;padding:13px;
+}
+td{padding:14px 13px;border-bottom:1px solid #edf0ed;font-size:12px}
+.empty{text-align:center;color:#9ba79e;padding:30px}
+
+/* Forms */
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+input,select{
+  border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;
+  background:white;outline:none;font-size:12px;
+}
+input:focus,select:focus{border-color:var(--green)}
+input{min-width:120px}
+.result{
+  background:#f0f8f2;border-radius:10px;
+  padding:16px;margin-top:15px;
+  font-size:12px;line-height:2;
+}
+
+/* Algorithms */
+.algorithm-grid{grid-template-columns:repeat(3,1fr)}
+.algo-icon{font-size:25px;margin-bottom:12px}
+.algo-card h3{font-size:14px}
+.algo-card p{font-size:11px;color:var(--muted);line-height:1.8}
+.matrix{
+  display:grid;grid-template-columns:repeat(5,42px);
+  gap:5px;margin:20px 0;
+}
+.matrix span{
+  padding:11px 5px;text-align:center;
+  background:#edf5ef;border-radius:6px;font-size:12px;
+}
+.tree{
+  display:flex;flex-direction:column;
+  align-items:center;gap:15px;margin:25px 0;
+}
+.tree-row{display:flex;gap:35px}
+.tree-node{
+  background:#e9f6ed;color:var(--dark);
+  border:1px solid #c9e5d1;border-radius:8px;
+  padding:10px 16px;font-size:12px;
+}
+footer{
+  text-align:center;color:#9aa79e;
+  font-size:10px;padding:30px 0 0;
+}
+.mobile-menu{display:none}
+
+@media(max-width:1050px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .field-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .sidebar{
+    transform:translateX(-100%);
+    transition:.25s;
+    box-shadow:5px 0 20px #0001;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;width:100%;padding:18px 15px}
+  .mobile-menu{display:block;background:white;padding:8px;border-radius:8px}
+  .dashboard-grid{grid-template-columns:1fr}
+  .algorithm-grid{grid-template-columns:1fr}
+  .heading h1{font-size:21px}
+  .date{display:none}
+}
+@media(max-width:430px){
+  .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+  .stat{padding:13px}
+  .stat h2{font-size:21px}
+  .field-grid{grid-template-columns:1fr 1fr;gap:9px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
-<!-- 側邊導覽 -->
-
-<aside class="sidebar">
-
-    <div class="logo">
-        <div class="logo-icon">🌱</div>
-        <div>
-            <h2>東部農業智慧平台</h2>
-            <small>SMART FARM SYSTEM</small>
-        </div>
+<!-- 左側導覽列 -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🌱</div>
+    <div>
+      <h2>東部農業智慧平台</h2>
+      <small>SMART FARM SYSTEM</small>
     </div>
+  </div>
 
-    <div class="menu-title">MAIN MENU</div>
+  <div class="menu-title">MAIN MENU</div>
 
-    <nav class="nav">
+  <div class="nav active" onclick="showPage('dashboard',this)">
+    <span>▦</span> 總覽儀表板
+  </div>
+  <div class="nav" onclick="showPage('fields',this)">
+    <span>🌿</span> 農田區域管理
+  </div>
+  <div class="nav" onclick="showPage('products',this)">
+    <span>📦</span> 農產品管理
+  </div>
+  <div class="nav" onclick="showPage('transport',this)">
+    <span>🚚</span> 運輸與載重
+  </div>
+  <div class="nav" onclick="showPage('routes',this)">
+    <span>⌖</span> 路線規劃
+  </div>
+  <div class="nav" onclick="showPage('algorithms',this)">
+    <span>⌘</span> 演算法展示
+  </div>
 
-        <button class="active" data-page="dashboard">
-            <span class="nav-icon">▦</span> 總覽儀表板
-        </button>
-
-        <button data-page="fields">
-            <span class="nav-icon">🌿</span> 農田區域管理
-        </button>
-
-        <button data-page="products">
-            <span class="nav-icon">📦</span> 農產品管理
-        </button>
-
-        <button data-page="transport">
-            <span class="nav-icon">🚚</span> 運輸與載重
-        </button>
-
-        <button data-page="routes">
-            <span class="nav-icon">⌖</span> 路線規劃
-        </button>
-
-        <button data-page="algorithms">
-            <span class="nav-icon">⌘</span> 演算法展示
-        </button>
-
-    </nav>
-
-    <div class="sidebar-bottom">
-        <div>🌳 農業永續發展</div>
-        <p>整合資料結構與演算法，打造更有效率的智慧農場。</p>
-        <small>VERSION 2.0</small>
+  <div class="sidebar-bottom">
+    <div class="nav"><span>⚙</span> 系統設定</div>
+    <div class="nav"><span>ⓘ</span> 使用說明</div>
+    <div class="profile">
+      <div class="avatar">👨🏻‍🌾</div>
+      <div><b>管理員</b><small>Hualien Agriculture</small></div>
     </div>
-
+  </div>
 </aside>
 
-<main>
+<!-- 主要內容 -->
+<main class="main">
 
-<!-- HEADER -->
-
-<header class="header">
-    <div>
-        <small>HUALIEN SMART AGRICULTURE</small>
-        <h1 id="pageTitle">總覽儀表板</h1>
-    </div>
-
-    <div class="header-right">
-        <div class="date-box" id="today"></div>
-        <div class="avatar">農</div>
-    </div>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+    <div class="breadcrumb">首頁 / <b id="breadcrumb">總覽儀表板</b></div>
+  </div>
+  <div class="top-actions">
+    <span class="date" id="today"></span>
+    <div class="user-circle">👨🏻‍🌾</div>
+  </div>
 </header>
 
-<!-- DASHBOARD -->
-
+<!-- 01 Dashboard -->
 <section class="page active" id="dashboard">
+  <div class="heading">
+    <div>
+      <div class="eyebrow">HUALIEN SMART AGRICULTURE</div>
+      <h1>早安，歡迎回來 👋</h1>
+      <p>整合農田管理、農產品資料與運輸規劃，掌握農場即時資訊。</p>
+    </div>
+    <button class="btn" onclick="showPage('fields')">查看農田狀態 →</button>
+  </div>
 
-    <div class="hero">
-        <small>SMART FARM MANAGEMENT</small>
-        <h2>讓農業管理更智慧、更有效率。</h2>
-        <p>
-            整合農田管理、農產品資料與運輸規劃，<br>
-            透過智慧化資料分析，協助災後農業重建。
-        </p>
-        <button onclick="switchPage('fields')">查看農田狀態 →</button>
+  <div class="grid stats">
+    <div class="card stat">
+      <div class="stat-top"><span class="eyebrow">FIELD AREA</span><div class="stat-icon">🌾</div></div>
+      <h2>8 <small style="font-size:12px">區</small></h2>
+      <p>農田管理區域</p>
+    </div>
+    <div class="card stat">
+      <div class="stat-top"><span class="eyebrow">PRODUCTS</span><div class="stat-icon">📦</div></div>
+      <h2 id="productCount">6 <small style="font-size:12px">筆</small></h2>
+      <p>農產品批次</p>
+    </div>
+    <div class="card stat">
+      <div class="stat-top"><span class="eyebrow">TRANSPORT</span><div class="stat-icon">🚚</div></div>
+      <h2>1120 <small style="font-size:12px">kg</small></h2>
+      <p>待運送重量</p>
+    </div>
+    <div class="card stat">
+      <div class="stat-top"><span class="eyebrow">WARNING</span><div class="stat-icon">⚠️</div></div>
+      <h2>4 <small style="font-size:12px">區</small></h2>
+      <p>待檢查區域</p>
+    </div>
+  </div>
+
+  <div class="grid dashboard-grid">
+    <div class="card">
+      <div class="card-title">
+        <h3>🌿 農田區域概況</h3>
+        <small>FIELD OVERVIEW</small>
+      </div>
+      <div class="field-map">
+        <svg viewBox="0 0 600 280">
+          <path d="M50 50 L250 25 L280 100 L160 130 L65 115Z" fill="#65ae79" class="field-shape" onclick="showPage('fields')"/>
+          <path d="M280 30 L480 45 L520 130 L320 115Z" fill="#9bc77d" class="field-shape" onclick="showPage('fields')"/>
+          <path d="M65 130 L260 115 L290 220 L90 240Z" fill="#e5b96d" class="field-shape" onclick="showPage('fields')"/>
+          <path d="M300 125 L510 140 L480 250 L310 225Z" fill="#65ae79" class="field-shape" onclick="showPage('fields')"/>
+          <path d="M160 130 L280 100 L320 115 L300 125 L310 225 L290 220Z" fill="#d9e9d9" class="field-shape" onclick="showPage('fields')"/>
+          <g class="field-label">
+            <text x="130" y="85">A1 區</text>
+            <text x="390" y="85">A2 區</text>
+            <text x="160" y="185">B1 區</text>
+            <text x="390" y="185">B2 區</text>
+          </g>
+        </svg>
+        <div class="map-legend">
+          <span><i class="dot" style="background:#65ae79"></i>正常</span>
+          <span><i class="dot" style="background:#e5b96d"></i>注意</span>
+          <span><i class="dot" style="background:#d66b62"></i>受損</span>
+        </div>
+      </div>
     </div>
 
-    <div class="stats">
-
-        <div class="stat">
-            <div class="stat-top">
-                農田管理區域
-                <div class="stat-icon">🌾</div>
-            </div>
-            <strong id="statAreas">8</strong>
-            <small>個管理區域</small>
-        </div>
-
-        <div class="stat">
-            <div class="stat-top">
-                農產品批次
-                <div class="stat-icon">📦</div>
-            </div>
-            <strong id="statProducts">6</strong>
-            <small>筆產品資料</small>
-        </div>
-
-        <div class="stat">
-            <div class="stat-top">
-                待運送重量
-                <div class="stat-icon">🚚</div>
-            </div>
-            <strong id="statWeight">1120</strong>
-            <small>公斤</small>
-        </div>
-
-        <div class="stat">
-            <div class="stat-top">
-                待檢查區域
-                <div class="stat-icon">⚠️</div>
-            </div>
-            <strong id="statDanger">4</strong>
-            <small>個區域</small>
-        </div>
-
+    <div class="card">
+      <div class="card-title">
+        <h3>系統活動紀錄</h3>
+        <small>RECENT ACTIVITY</small>
+      </div>
+      <div class="activity">
+        <div class="activity-icon">✓</div>
+        <div><b>智慧管理平台已啟動</b><p>系統初始化完成</p></div>
+      </div>
+      <div class="activity">
+        <div class="activity-icon">🌿</div>
+        <div><b>農田區域資料已建立</b><p>8 個管理區域</p></div>
+      </div>
+      <div class="activity">
+        <div class="activity-icon">📦</div>
+        <div><b>農產品資料已載入</b><p>等待運輸安排</p></div>
+      </div>
+      <div class="activity">
+        <div class="activity-icon">🚚</div>
+        <div><b>運輸管理系統</b><p>等待排程計算</p></div>
+      </div>
     </div>
-
-    <div class="grid2">
-
-        <div class="card">
-            <div class="card-title">
-                <h3>農田區域概況</h3>
-                <small>點擊區域可修改狀態</small>
-            </div>
-            <div class="farm-grid" id="dashboardAreas"></div>
-        </div>
-
-        <div class="card">
-            <div class="card-title">
-                <h3>系統活動紀錄</h3>
-                <small>RECENT ACTIVITY</small>
-            </div>
-
-            <div class="activity">
-                <div class="activity-icon">✓</div>
-                <div>智慧管理平台已啟動<br><small>系統初始化</small></div>
-            </div>
-
-            <div class="activity">
-                <div class="activity-icon">🌿</div>
-                <div>農田區域資料已建立<br><small>8 個管理區域</small></div>
-            </div>
-
-            <div class="activity">
-                <div class="activity-icon">📦</div>
-                <div>農產品資料已載入<br><small>等待運輸安排</small></div>
-            </div>
-
-        </div>
-
-    </div>
-
+  </div>
 </section>
 
-<!-- FIELDS -->
-
+<!-- 02 農田管理 -->
 <section class="page" id="fields">
-
-    <div class="section-heading">
-        <h2>🌿 農田區域管理</h2>
-        <p>管理各區域農田狀況與災後受損資訊。</p>
+  <div class="heading">
+    <div>
+      <div class="eyebrow">FIELD MANAGEMENT</div>
+      <h1>🌿 農田區域管理</h1>
+      <p>管理各區域農田狀況與災後受損資訊，點擊卡片即可切換狀態。</p>
     </div>
-
-    <div class="card">
-        <div class="card-title">
-            <h3>田區狀態總覽</h3>
-            <small>FIELD MANAGEMENT</small>
-        </div>
-
-        <div class="farm-grid" id="fieldAreas"></div>
-
-        <div class="result" id="fieldResult">
-            點擊田區可以切換狀態。
-        </div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title">
+      <h3>田區狀態總覽</h3><small>FIELD STATUS</small>
     </div>
-
-    <div class="card">
-        <div class="card-title">
-            <h3>稀疏矩陣 Sparse Matrix</h3>
-        </div>
-
-        <p style="font-size:12px;color:#849087">
-            使用二維矩陣記錄農田各區域受損程度。
-        </p>
-
-        <button class="btn btn-primary" onclick="transposeMatrix()">
-            矩陣轉置
-        </button>
-
-        <button class="btn btn-light" onclick="resetMatrix()">
-            還原矩陣
-        </button>
-
-        <div class="result" id="matrixResult"></div>
+    <div class="grid field-grid" id="fieldGrid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <h3>稀疏矩陣 Sparse Matrix</h3>
+      <small>FIELD DAMAGE DATA</small>
     </div>
-
+    <p style="font-size:12px;color:var(--muted)">使用二維矩陣記錄農田各區域受損程度。</p>
+    <div class="matrix" id="matrix"></div>
+    <button class="btn" onclick="transpose()">矩陣轉置 ↔</button>
+    <button class="btn btn-outline" onclick="resetMatrix()">還原矩陣</button>
+  </div>
 </section>
 
-<!-- PRODUCTS -->
-
+<!-- 03 農產品 -->
 <section class="page" id="products">
-
-    <div class="section-heading">
-        <h2>📦 農產品管理</h2>
-        <p>管理收成資料、產品重量與排序。</p>
+  <div class="heading">
+    <div>
+      <div class="eyebrow">PRODUCT DATABASE</div>
+      <h1>📦 農產品管理</h1>
+      <p>管理收成資料、產品重量與排序。</p>
     </div>
-
-    <div class="card">
-
-        <div class="card-title">
-            <h3>農產品資料庫</h3>
-            <small>PRODUCT DATABASE</small>
-        </div>
-
-        <div class="controls">
-            <input id="pName" placeholder="農產品名稱">
-            <input id="pWeight" type="number" placeholder="重量 kg">
-            <button class="btn btn-primary" onclick="addProduct()">＋ 新增產品</button>
-            <button class="btn btn-light" onclick="sortProducts()">重量排序 ↑</button>
-        </div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>編號</th>
-                        <th>農產品</th>
-                        <th>重量</th>
-                        <th>處理狀態</th>
-                        <th>操作</th>
-                    </tr>
-                </thead>
-                <tbody id="productRows"></tbody>
-            </table>
-        </div>
-
-        <div class="result" id="sortResult">等待操作。</div>
-
+    <button class="btn" onclick="sortProducts()">重量排序 ↑</button>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <h3>農產品資料庫</h3><small>PRODUCT MANAGEMENT</small>
     </div>
-
-    <div class="card">
-        <div class="card-title">
-            <h3>資料結構 ADT</h3>
-        </div>
-
-        <div class="algorithm-grid">
-            <div class="algorithm">
-                <span>📦</span>
-                <h4>Product</h4>
-                <p>儲存產品名稱、重量及狀態。</p>
-            </div>
-            <div class="algorithm">
-                <span>🌱</span>
-                <h4>Field</h4>
-                <p>管理農田區域與受損狀況。</p>
-            </div>
-            <div class="algorithm">
-                <span>🚚</span>
-                <h4>Truck</h4>
-                <p>管理車輛載重及運送批次。</p>
-            </div>
-        </div>
+    <div class="form-row">
+      <input id="pName" placeholder="農產品名稱">
+      <input id="pWeight" type="number" min="1" placeholder="重量 kg">
+      <button class="btn" onclick="addProduct()">＋ 新增產品</button>
     </div>
-
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>編號</th><th>農產品</th><th>重量 (kg)</th><th>處理狀態</th><th>操作</th>
+        </tr></thead>
+        <tbody id="productTable"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="grid algorithm-grid" style="margin-top:18px">
+    <div class="card algo-card"><div class="algo-icon">📦</div><h3>Product</h3><p>儲存產品名稱、重量及處理狀態。</p></div>
+    <div class="card algo-card"><div class="algo-icon">🌱</div><h3>Field</h3><p>管理農田區域與受損狀況。</p></div>
+    <div class="card algo-card"><div class="algo-icon">🚚</div><h3>Truck</h3><p>管理車輛載重及運送批次。</p></div>
+  </div>
 </section>
 
-<!-- TRANSPORT -->
-
+<!-- 04 運輸管理 -->
 <section class="page" id="transport">
-
-    <div class="section-heading">
-        <h2>🚚 運輸與載重管理</h2>
-        <p>利用演算法規劃農產品運輸與卡車裝載。</p>
+  <div class="heading">
+    <div>
+      <div class="eyebrow">TRANSPORT MANAGEMENT</div>
+      <h1>🚚 運輸與載重管理</h1>
+      <p>利用演算法規劃農產品運輸與卡車裝載。</p>
     </div>
-
+  </div>
+  <div class="grid dashboard-grid">
     <div class="card">
-        <div class="card-title">
-            <h3>卡車最佳載重計算</h3>
-            <small>KNAPSACK PROBLEM</small>
-        </div>
-
-        <p style="font-size:12px;color:#849087">
-            設定卡車最大容量，計算最適合裝載的農產品組合。
-        </p>
-
-        <div class="controls">
-            <input id="capacity" type="number" value="500">
-            <button class="btn btn-primary" onclick="solveKnapsack()">計算最佳裝載</button>
-        </div>
-
-        <div class="result" id="knapsackResult">
-            等待計算。
-        </div>
+      <div class="card-title"><h3>卡車最佳載重計算</h3><small>KNAPSACK PROBLEM</small></div>
+      <p style="font-size:12px;color:var(--muted)">設定卡車最大容量，計算最適合裝載的農產品組合。</p>
+      <div class="form-row">
+        <input id="truckCapacity" type="number" value="500" placeholder="最大載重 kg">
+        <button class="btn" onclick="calculateKnapsack()">計算最佳裝載</button>
+      </div>
+      <div class="result" id="knapsackResult">等待計算最佳裝載組合...</div>
     </div>
-
     <div class="card">
-        <div class="card-title">
-            <h3>運輸佇列管理</h3>
-            <small>QUEUE / FIFO</small>
-        </div>
-
-        <p style="font-size:12px;color:#849087">
-            先進先出：先加入的農產品優先運送。
-        </p>
-
-        <div class="controls">
-            <select id="queueSelect"></select>
-            <button class="btn btn-primary" onclick="enqueue()">加入佇列</button>
-            <button class="btn btn-light" onclick="dequeue()">完成第一批</button>
-        </div>
-
-        <div class="result" id="queueResult"></div>
+      <div class="card-title"><h3>運輸佇列管理</h3><small>QUEUE / FIFO</small></div>
+      <p style="font-size:12px;color:var(--muted)">先進先出：先加入的農產品優先運送。</p>
+      <div class="form-row">
+        <select id="queueSelect"></select>
+        <button class="btn" onclick="enqueue()">加入佇列</button>
+      </div>
+      <button class="btn btn-outline" onclick="dequeue()">完成第一批</button>
+      <div class="result" id="queueResult">目前佇列：空</div>
     </div>
-
+  </div>
 </section>
 
-<!-- ROUTES -->
-
+<!-- 05 路線規劃 -->
 <section class="page" id="routes">
-
-    <div class="section-heading">
-        <h2>⌖ 運輸路線規劃</h2>
-        <p>使用圖形資料結構與最短路徑演算法。</p>
+  <div class="heading">
+    <div>
+      <div class="eyebrow">SHORTEST PATH</div>
+      <h1>⌖ 運輸路線規劃</h1>
+      <p>使用圖形資料結構與最短路徑演算法。</p>
     </div>
-
-    <div class="card">
-        <div class="card-title">
-            <h3>Dijkstra 最短路徑</h3>
-            <small>SHORTEST PATH</small>
-        </div>
-
-        <div class="controls">
-            <select id="routeStart">
-                <option>農場</option>
-                <option>A區</option>
-                <option>B區</option>
-                <option>C區</option>
-                <option>集貨場</option>
-            </select>
-
-            <select id="routeEnd">
-                <option>集貨場</option>
-                <option>農場</option>
-                <option>A區</option>
-                <option>B區</option>
-                <option>C區</option>
-                <option>市場</option>
-            </select>
-
-            <button class="btn btn-primary" onclick="findRoute()">計算最短路線</button>
-        </div>
-
-        <div class="result" id="routeResult">請選擇起點與終點。</div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title"><h3>Dijkstra 最短路徑</h3><small>DIJKSTRA ALGORITHM</small></div>
+    <div class="form-row">
+      <select id="startNode">
+        <option value="A">農場 A</option><option value="B">農場 B</option>
+        <option value="C">集貨中心 C</option><option value="D">市場 D</option>
+      </select>
+      <select id="endNode">
+        <option value="D">市場 D</option><option value="C">集貨中心 C</option>
+        <option value="B">農場 B</option><option value="A">農場 A</option>
+      </select>
+      <button class="btn" onclick="findPath()">計算最短路線</button>
     </div>
-
-    <div class="card">
-        <div class="card-title">
-            <h3>圖形搜尋演算法</h3>
-            <small>GRAPH SEARCH</small>
-        </div>
-
-        <button class="btn btn-primary" onclick="runGraphSearch('DFS')">DFS 深度優先搜尋</button>
-        <button class="btn btn-light" onclick="runGraphSearch('BFS')">BFS 廣度優先搜尋</button>
-
-        <div class="result" id="searchResult">
-            選擇搜尋方式。
-        </div>
-    </div>
-
+    <div class="result" id="pathResult">請選擇起點與終點。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><h3>圖形搜尋演算法</h3><small>GRAPH SEARCH</small></div>
+    <button class="btn" onclick="graphSearch('DFS')">DFS 深度優先搜尋</button>
+    <button class="btn btn-outline" onclick="graphSearch('BFS')">BFS 廣度優先搜尋</button>
+    <div class="result" id="searchResult">選擇搜尋方式。</div>
+  </div>
 </section>
 
-<!-- ALGORITHMS -->
-
+<!-- 06 演算法 -->
 <section class="page" id="algorithms">
-
-    <div class="section-heading">
-        <h2>⌘ 演算法展示</h2>
-        <p>展示本專題使用的資料結構與演算法原理。</p>
+  <div class="heading">
+    <div>
+      <div class="eyebrow">DATA STRUCTURE & ALGORITHM</div>
+      <h1>⌘ 演算法展示</h1>
+      <p>展示本專題使用的資料結構與演算法原理。</p>
     </div>
-
-    <div class="card">
-        <div class="card-title">
-            <h3>農場二元樹 Binary Tree</h3>
-        </div>
-
-        <div class="tree">
-            <div class="tree-level">
-                <div class="node">農場</div>
-            </div>
-
-            <div>／　＼</div>
-
-            <div class="tree-level">
-                <div class="node">A區</div>
-                <div class="node">B區</div>
-            </div>
-
-            <div>／ ＼　／ ＼</div>
-
-            <div class="tree-level">
-                <div class="node">A1</div>
-                <div class="node">A2</div>
-                <div class="node">B1</div>
-                <div class="node">B2</div>
-            </div>
-        </div>
-
-        <div class="controls">
-            <button class="btn btn-primary" onclick="showTraversal('pre')">前序</button>
-            <button class="btn btn-light" onclick="showTraversal('in')">中序</button>
-            <button class="btn btn-light" onclick="showTraversal('post')">後序</button>
-            <button class="btn btn-light" onclick="showTraversal('level')">層序</button>
-        </div>
-
-        <div class="result" id="treeResult">選擇遍歷方式。</div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title"><h3>農場二元樹 Binary Tree</h3><small>TREE TRAVERSAL</small></div>
+    <div class="tree">
+      <div class="tree-node">🌳 農場</div>
+      <div class="tree-row">
+        <div class="tree-node">A區</div><div class="tree-node">B區</div>
+      </div>
+      <div class="tree-row">
+        <div class="tree-node">A1</div><div class="tree-node">A2</div>
+        <div class="tree-node">B1</div><div class="tree-node">B2</div>
+      </div>
     </div>
-
-    <div class="card">
-        <div class="card-title">
-            <h3>專題使用技術</h3>
-        </div>
-
-        <div class="algorithm-grid">
-
-            <div class="algorithm">
-                <span>📋</span>
-                <h4>Array</h4>
-                <p>儲存農產品資料。</p>
-            </div>
-
-            <div class="algorithm">
-                <span>↕️</span>
-                <h4>Insertion Sort</h4>
-                <p>依照重量進行排序。</p>
-            </div>
-
-            <div class="algorithm">
-                <span>▦</span>
-                <h4>Sparse Matrix</h4>
-                <p>儲存農田受損資訊。</p>
-            </div>
-
-            <div class="algorithm">
-                <span>→</span>
-                <h4>Queue</h4>
-                <p>安排農產品運輸順序。</p>
-            </div>
-
-            <div class="algorithm">
-                <span>🚚</span>
-                <h4>Knapsack</h4>
-                <p>最佳化卡車載重。</p>
-            </div>
-
-            <div class="algorithm">
-                <span>⌖</span>
-                <h4>Graph</h4>
-                <p>農場道路路線規劃。</p>
-            </div>
-
-        </div>
+    <div class="form-row">
+      <button class="btn" onclick="traverse('前序')">前序</button>
+      <button class="btn btn-outline" onclick="traverse('中序')">中序</button>
+      <button class="btn btn-outline" onclick="traverse('後序')">後序</button>
+      <button class="btn btn-outline" onclick="traverse('層序')">層序</button>
     </div>
-
+    <div class="result" id="treeResult">選擇遍歷方式。</div>
+  </div>
+  <div class="grid algorithm-grid">
+    <div class="card algo-card"><div class="algo-icon">📋</div><h3>Array</h3><p>使用陣列儲存農產品資料。</p></div>
+    <div class="card algo-card"><div class="algo-icon">↕️</div><h3>Insertion Sort</h3><p>依照產品重量進行排序。</p></div>
+    <div class="card algo-card"><div class="algo-icon">▦</div><h3>Sparse Matrix</h3><p>儲存農田受損資訊。</p></div>
+    <div class="card algo-card"><div class="algo-icon">→</div><h3>Queue</h3><p>安排農產品運輸順序。</p></div>
+    <div class="card algo-card"><div class="algo-icon">🚚</div><h3>Knapsack</h3><p>最佳化卡車載重。</p></div>
+    <div class="card algo-card"><div class="algo-icon">⌖</div><h3>Graph</h3><p>農場道路路線規劃。</p></div>
+  </div>
 </section>
 
-<div class="footer">
-    HUALIEN SMART AGRICULTURE MANAGEMENT SYSTEM<br>
-    花蓮農業災後智慧管理平台 · 課程專題展示版
-</div>
+<footer>
+  HUALIEN SMART AGRICULTURE MANAGEMENT SYSTEM<br>
+  花蓮農業災後智慧管理平台 · 課程專題展示版
+</footer>
 
 </main>
 </div>
 
 <script>
-
-// ========================
-// 1. 農田資料
-// ========================
-
-let fields = [
-    {id:"A區",status:"safe"},
-    {id:"B區",status:"warn"},
-    {id:"C區",status:"danger"},
-    {id:"D區",status:"safe"},
-    {id:"E區",status:"safe"},
-    {id:"F區",status:"danger"},
-    {id:"G區",status:"warn"},
-    {id:"H區",status:"safe"}
-];
-
-const statusText = {
-    safe:"正常",
-    warn:"待檢查",
-    danger:"受損"
-};
-
-function renderFields(target) {
-
-    document.getElementById(target).innerHTML =
-        fields.map((f,i)=>`
-            <div class="farm-item ${f.status}"
-                 onclick="changeField(${i})">
-                <div class="emoji">
-                    ${f.status==="safe"?"🌿":
-                      f.status==="warn"?"🔎":"⚠️"}
-                </div>
-                <strong>${f.id}</strong>
-                <small>${statusText[f.status]}</small>
-            </div>
-        `).join("");
-}
-
-function changeField(i) {
-
-    const cycle=["safe","warn","danger"];
-
-    fields[i].status =
-        cycle[(cycle.indexOf(fields[i].status)+1)%3];
-
-    renderAll();
-
-    document.getElementById("fieldResult").textContent =
-        fields[i].id+" 已更新為："+statusText[fields[i].status];
-}
-
-// ========================
-// 2. 農產品陣列
-// ========================
-
-let products = [
-    {id:1,name:"高麗菜",weight:180,status:"待運送"},
-    {id:2,name:"小白菜",weight:90,status:"待運送"},
-    {id:3,name:"玉米",weight:150,status:"待運送"},
-    {id:4,name:"地瓜",weight:260,status:"待運送"},
-    {id:5,name:"花蓮米",weight:320,status:"待運送"},
-    {id:6,name:"番茄",weight:120,status:"待運送"}
-];
-
-let nextId=7;
-
-function renderProducts() {
-
-    document.getElementById("productRows").innerHTML =
-        products.map(p=>`
-            <tr>
-                <td>#${p.id}</td>
-                <td><b>${escapeHTML(p.name)}</b></td>
-                <td>${p.weight} kg</td>
-                <td><span class="status">${p.status}</span></td>
-                <td>
-                    <button class="btn btn-danger"
-                        onclick="deleteProduct(${p.id})">刪除</button>
-                </td>
-            </tr>
-        `).join("");
-
-    document.getElementById("statProducts").textContent=products.length;
-
-    document.getElementById("statWeight").textContent=
-        products.reduce((s,p)=>s+p.weight,0);
-
-    document.getElementById("queueSelect").innerHTML =
-        products.map(p=>
-            `<option value="${p.id}">${escapeHTML(p.name)}</option>`
-        ).join("");
-
-}
-
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g,c=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",
-        '"':"&quot;","'":"&#39;"
-    })[c]);
-}
-
-function addProduct() {
-
-    let name=document.getElementById("pName").value.trim();
-
-    let weight=Number(document.getElementById("pWeight").value);
-
-    if(!name || !Number.isFinite(weight) || weight<=0) {
-        alert("請輸入正確的農產品名稱與重量！");
-        return;
-    }
-
-    products.push({
-        id:nextId++,
-        name:name,
-        weight:weight,
-        status:"待運送"
-    });
-
-    document.getElementById("pName").value="";
-    document.getElementById("pWeight").value="";
-
-    renderAll();
-
-    document.getElementById("sortResult").textContent="新增產品成功！";
-}
-
-function deleteProduct(id) {
-
-    products=products.filter(p=>p.id!==id);
-
-    queue=queue.filter(p=>p.id!==id);
-
-    renderAll();
-}
-
-// ========================
-// 3. 插入排序
-// ========================
-
-function sortProducts() {
-
-    let steps=0;
-
-    for(let i=1;i<products.length;i++) {
-
-        let key=products[i];
-
-        let j=i-1;
-
-        while(j>=0 && products[j].weight>key.weight) {
-
-            products[j+1]=products[j];
-
-            j--;
-
-            steps++;
-        }
-
-        products[j+1]=key;
-    }
-
-    renderAll();
-
-    document.getElementById("sortResult").textContent=
-        "排序成功！\n"+
-        "排序演算法：Insertion Sort\n"+
-        "資料位移次數："+steps+"\n"+
-        "時間複雜度：O(n²)";
-}
-
-// ========================
-// 4. 背包問題
-// ========================
-
-function solveKnapsack() {
-
-    let cap=Number(document.getElementById("capacity").value);
-
-    if(!Number.isSafeInteger(cap)||cap<0||cap>100000) {
-        alert("請輸入 0 至 100000 的整數容量。");
-        return;
-    }
-
-    let n=products.length;
-
-    let dp=Array.from(
-        {length:n+1},
-        ()=>Array(cap+1).fill(0)
-    );
-
-    for(let i=1;i<=n;i++) {
-
-        let w=products[i-1].weight;
-
-        for(let c=0;c<=cap;c++) {
-
-            dp[i][c]=dp[i-1][c];
-
-            if(w<=c) {
-                dp[i][c]=Math.max(
-                    dp[i][c],
-                    dp[i-1][c-w]+w
-                );
-            }
-        }
-    }
-
-    let c=cap;
-    let chosen=[];
-
-    for(let i=n;i>0;i--) {
-
-        if(dp[i][c]!==dp[i-1][c]) {
-            chosen.push(products[i-1]);
-            c-=products[i-1].weight;
-        }
-    }
-
-    chosen.reverse();
-
-    let total=chosen.reduce((s,p)=>s+p.weight,0);
-
-    document.getElementById("knapsackResult").textContent=
-        "最佳裝載結果\n"+
-        "卡車容量："+cap+" kg\n"+
-        "實際裝載："+total+" kg\n"+
-        "剩餘空間："+(cap-total)+" kg\n"+
-        "裝載產品："+chosen.map(p=>p.name).join("、")+"\n"+
-        "演算法：0/1 Knapsack Dynamic Programming";
-}
-
-// ========================
-// 5. Queue
-// ========================
-
-let queue=[];
-
-function enqueue() {
-
-    let id=Number(document.getElementById("queueSelect").value);
-
-    let p=products.find(x=>x.id===id);
-
-    if(!p) {
-        alert("請先新增農產品！");
-        return;
-    }
-
-    if(queue.some(x=>x.id===id)) {
-        alert("此產品已經在運輸佇列中！");
-        return;
-    }
-
-    queue.push(p);
-
-    renderQueue();
-}
-
-function dequeue() {
-
-    if(!queue.length) {
-        alert("目前佇列是空的！");
-        return;
-    }
-
-    let p=queue.shift();
-
-    let original=products.find(x=>x.id===p.id);
-
-    if(original) original.status="已運送";
-
-    renderAll();
-
-    document.getElementById("queueResult").textContent=
-        "成功完成運送："+p.name+"\nFIFO：First In First Out";
-}
-
-function renderQueue() {
-
-    document.getElementById("queueResult").textContent=
-        queue.length
-        ? "運輸順序：\n"+queue.map(p=>p.name).join(" → ")
-        : "目前沒有待運送產品。";
-}
-
-// ========================
-// 6. 稀疏矩陣
-// ========================
-
-let matrix=[
-    [0,2,0,0],
-    [0,0,1,0],
-    [3,0,0,0]
-];
-
-function matrixText(m) {
-    return m.map(row=>"["+row.join(" , ")+"]").join("\n");
-}
-
-function transposeMatrix() {
-
-    let t=matrix[0].map((_,i)=>
-        matrix.map(row=>row[i])
-    );
-
-    document.getElementById("matrixResult").textContent=
-        "原始矩陣：\n"+matrixText(matrix)+
-        "\n\n轉置矩陣：\n"+matrixText(t);
-}
-
-function resetMatrix() {
-
-    document.getElementById("matrixResult").textContent=
-        "原始矩陣：\n"+matrixText(matrix);
-}
-
-// ========================
-// 7. Graph + Dijkstra
-// ========================
-
-const graph={
-    "農場":{"A區":4,"B區":6},
-    "A區":{"農場":4,"集貨場":5,"C區":7},
-    "B區":{"農場":6,"集貨場":3,"C區":4},
-    "C區":{"A區":7,"B區":4,"集貨場":2},
-    "集貨場":{"A區":5,"B區":3,"C區":2,"市場":8},
-    "市場":{"集貨場":8}
-};
-
-function dijkstra(start,end) {
-
-    let dist={};
-    let prev={};
-    let unvisited=new Set(Object.keys(graph));
-
-    for(let v of unvisited) dist[v]=Infinity;
-
-    dist[start]=0;
-
-    while(unvisited.size) {
-
-        let u=[...unvisited].reduce((a,b)=>
-            dist[a]<dist[b]?a:b
-        );
-
-        if(dist[u]===Infinity) break;
-
-        unvisited.delete(u);
-
-        if(u===end) break;
-
-        for(let [v,w] of Object.entries(graph[u])) {
-
-            if(unvisited.has(v) && dist[u]+w<dist[v]) {
-                dist[v]=dist[u]+w;
-                prev[v]=u;
-            }
-        }
-    }
-
-    if(dist[end]===Infinity) return null;
-
-    let path=[end];
-
-    while(path[0]!==start) {
-        path.unshift(prev[path[0]]);
-    }
-
-    return {path,distance:dist[end]};
-}
-
-function findRoute() {
-
-    let s=document.getElementById("routeStart").value;
-    let e=document.getElementById("routeEnd").value;
-
-    if(s===e) {
-        document.getElementById("routeResult").textContent=
-            "起點與終點相同，距離為 0 km。";
-        return;
-    }
-
-    let r=dijkstra(s,e);
-
-    document.getElementById("routeResult").textContent=
-        r
-        ? "最佳運輸路線：\n"+r.path.join(" → ")+
-          "\n\n總距離："+r.distance+" km"
-        : "找不到可行路線。";
-}
-
-// ========================
-// 8. DFS / BFS
-// ========================
-
-function runGraphSearch(type) {
-
-    let seen=new Set();
-    let order=[];
-
-    if(type==="BFS") {
-
-        let q=["農場"];
-        seen.add("農場");
-
-        while(q.length) {
-
-            let u=q.shift();
-            order.push(u);
-
-            for(let v of Object.keys(graph[u])) {
-                if(!seen.has(v)) {
-                    seen.add(v);
-                    q.push(v);
-                }
-            }
-        }
-
-    } else {
-
-        function dfs(u) {
-
-            seen.add(u);
-            order.push(u);
-
-            for(let v of Object.keys(graph[u])) {
-                if(!seen.has(v)) dfs(v);
-            }
-        }
-
-        dfs("農場");
-    }
-
-    document.getElementById("searchResult").textContent=
-        type+" 搜尋結果\n"+
-        order.join(" → ");
-}
-
-// ========================
-// 9. Binary Tree
-// ========================
-
-function showTraversal(type) {
-
-    const result={
-        pre:"農場 → A區 → A1 → A2 → B區 → B1 → B2",
-        in:"A1 → A區 → A2 → 農場 → B1 → B區 → B2",
-        post:"A1 → A2 → A區 → B1 → B2 → B區 → 農場",
-        level:"農場 → A區 → B區 → A1 → A2 → B1 → B2"
-    };
-
-    const name={
-        pre:"前序遍歷 Preorder",
-        in:"中序遍歷 Inorder",
-        post:"後序遍歷 Postorder",
-        level:"層序遍歷 Level Order"
-    };
-
-    document.getElementById("treeResult").textContent=
-        name[type]+"\n"+result[type];
-}
-
-// ========================
-// 10. 頁面切換
-// ========================
-
-function switchPage(id) {
-
-    document.querySelectorAll(".page").forEach(p=>
-        p.classList.remove("active")
-    );
-
-    document.querySelectorAll(".nav button").forEach(b=>
-        b.classList.remove("active")
-    );
-
-    document.getElementById(id).classList.add("active");
-
-    let btn=document.querySelector(
-        `.nav button[data-page="${id}"]`
-    );
-
-    if(btn) btn.classList.add("active");
-
-    document.getElementById("pageTitle").textContent=
-        btn ? btn.textContent.trim() : "總覽儀表板";
-
-    window.scrollTo({top:0,behavior:"smooth"});
-}
-
-document.querySelectorAll(".nav button").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-        switchPage(btn.dataset.page);
-    });
-});
-
-// ========================
-// 11. 更新畫面
-// ========================
-
-function renderAll() {
-
-    renderFields("dashboardAreas");
-    renderFields("fieldAreas");
-    renderProducts();
-    renderQueue();
-
-    document.getElementById("statAreas").textContent=
-        fields.length;
-
-    document.getElementById("statDanger").textContent=
-        fields.filter(f=>f.status!=="safe").length;
-}
-
 // 日期
-document.getElementById("today").textContent=
-    new Date().toLocaleDateString("zh-TW",{
-        year:"numeric",
-        month:"long",
-        day:"numeric"
-    });
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('zh-TW');
 
-// 初始化
-renderAll();
-resetMatrix();
+// 頁面切換
+const pageNames={
+ dashboard:'總覽儀表板',fields:'農田區域管理',
+ products:'農產品管理',transport:'運輸與載重',
+ routes:'路線規劃',algorithms:'演算法展示'
+};
 
+function showPage(id,el){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ if(el)el.classList.add('active');
+ else{
+  document.querySelectorAll('.nav').forEach(n=>{
+   if(n.getAttribute('onclick')?.includes(id))n.classList.add('active');
+  });
+ }
+ document.getElementById('breadcrumb').textContent=pageNames[id];
+ document.getElementById('sidebar').classList.remove('open');
+}
+function toggleMenu(){
+ document.getElementById('sidebar').classList.toggle('open');
+}
+
+// 農田資料
+let fields=[
+ {name:'A1 區',status:0},{name:'A2 區',status:1},
+ {name:'A3 區',status:0},{name:'A4 區',status:2},
+ {name:'B1 區',status:1},{name:'B2 區',status:0},
+ {name:'B3 區',status:2},{name:'B4 區',status:1}
+];
+const statusNames=['正常','注意','受損'];
+const statusClasses=['good','warn','bad'];
+
+function renderFields(){
+ document.getElementById('fieldGrid').innerHTML=fields.map((f,i)=>`
+ <div class="card field-item" onclick="changeField(${i})">
+ <h3>🌾 ${f.name}</h3>
+ <span class="status ${statusClasses[f.status]}">${statusNames[f.status]}</span>
+ <p style="font-size:11px;color:#829188">點擊切換狀態 ↻</p>
+ </div>`).join('');
+}
+function changeField(i){
+ fields[i].status=(fields[i].status+1)%3;
+ renderFields();
+}
+renderFields();
+
+// 稀疏矩陣
+let matrixData=[[0,1,0,2,0],[1,0,0,0,2],[0,0,2,1,0],[2,0,1,0,0],[0,1,0,0,1]];
+function renderMatrix(){
+ document.getElementById('matrix').innerHTML=matrixData.flat()
+ .map(v=>`<span style="background:${v===0?'#edf5ef':v===1?'#fff0d7':'#fce7e5'}">${v}</span>`).join('');
+}
+function transpose(){
+ matrixData=matrixData[0].map((_,i)=>matrixData.map(row=>row[i]));
+ renderMatrix();
+}
+function resetMatrix(){
+ matrixData=[[0,1,0,2,0],[1,0,0,0,2],[0,0,2,1,0],[2,0,1,0,0],[0,1,0,0,1]];
+ renderMatrix();
+}
+renderMatrix();
+
+// 農產品資料
+let products=[
+ {name:'白米',weight:120,status:'待運送'},
+ {name:'高麗菜',weight:80,status:'待運送'},
+ {name:'玉米',weight:150,status:'待運送'},
+ {name:'紅蘿蔔',weight:90,status:'待運送'},
+ {name:'番茄',weight:60,status:'待運送'},
+ {name:'地瓜',weight:110,status:'待運送'}
+];
+
+function renderProducts(){
+ document.getElementById('productTable').innerHTML=products.length?
+ products.map((p,i)=>`
+ <tr>
+ <td>${String(i+1).padStart(3,'0')}</td>
+ <td>🌱 ${p.name}</td>
+ <td>${p.weight} kg</td>
+ <td><span class="status ${p.status==='已完成'?'good':'warn'}">${p.status}</span></td>
+ <td><button class="btn-light" onclick="deleteProduct(${i})">刪除</button></td>
+ </tr>`).join(''):
+ '<tr><td colspan="5" class="empty">目前沒有產品資料</td></tr>';
+ document.getElementById('productCount').innerHTML=products.length+' <small style="font-size:12px">筆</small>';
+ renderQueueOptions();
+}
+function addProduct(){
+ let name=document.getElementById('pName').value.trim();
+ let weight=Number(document.getElementById('pWeight').value);
+ if(!name||weight<=0)return alert('請輸入產品名稱及有效重量');
+ products.push({name,weight,status:'待運送'});
+ document.getElementById('pName').value='';
+ document.getElementById('pWeight').value='';
+ renderProducts();
+}
+function deleteProduct(i){
+ products.splice(i,1);renderProducts();
+}
+function sortProducts(){
+ products.sort((a,b)=>a.weight-b.weight);
+ renderProducts();
+}
+renderProducts();
+
+// FIFO 佇列
+let queue=[];
+function renderQueueOptions(){
+ let s=document.getElementById('queueSelect');
+ if(!s)return;
+ s.innerHTML=products.map((p,i)=>`<option value="${i}">${p.name} (${p.weight}kg)</option>`).join('');
+}
+function renderQueue(){
+ document.getElementById('queueResult').innerHTML=
+ queue.length?'目前運輸順序：<br>'+queue.map((p,i)=>
+ `${i+1}. ${p.name} (${p.weight} kg)`).join('<br>'):'目前佇列：空';
+}
+function enqueue(){
+ let i=Number(document.getElementById('queueSelect').value);
+ if(!products[i])return alert('請先新增農產品');
+ queue.push(products[i]);renderQueue();
+}
+function dequeue(){
+ if(!queue.length)return alert('目前沒有待運送產品');
+ let done=queue.shift();
+ renderQueue();
+ alert('已完成運送：'+done.name);
+}
+
+// 背包問題 0/1 Knapsack
+function calculateKnapsack(){
+ let capacity=Number(document.getElementById('truckCapacity').value);
+ if(capacity<=0)return alert('請輸入有效載重');
+ let dp=Array(capacity+1).fill(0);
+ let choices=Array.from({length:capacity+1},()=>[]);
+ products.forEach((p)=>{
+  for(let w=capacity;w>=p.weight;w--){
+   if(dp[w-p.weight]+p.weight>dp[w]){
+    dp[w]=dp[w-p.weight]+p.weight;
+    choices[w]=[...choices[w-p.weight],p];
+   }
+  }
+ });
+ let selected=choices[capacity]||[];
+ document.getElementById('knapsackResult').innerHTML=
+ `最大容量：${capacity} kg<br>
+ 最佳裝載重量：<b class="green-text">${dp[capacity]} kg</b><br>
+ 剩餘容量：${capacity-dp[capacity]} kg<br>
+ 裝載產品：${selected.map(p=>p.name).join('、')||'無'}`;
+}
+
+// Dijkstra 最短路徑
+const graph={
+ A:{B:4,C:2},
+ B:{A:4,C:1,D:5},
+ C:{A:2,B:1,D:8},
+ D:{B:5,C:8}
+};
+function findPath(){
+ let start=document.getElementById('startNode').value;
+ let end=document.getElementById('endNode').value;
+ if(start===end){
+  document.getElementById('pathResult').innerHTML='起點與終點相同';
+  return;
+ }
+ let dist={A:Infinity,B:Infinity,C:Infinity,D:Infinity};
+ let prev={},visited=new Set();
+ dist[start]=0;
+ while(visited.size<4){
+  let u=Object.keys(dist).filter(x=>!visited.has(x))
+  .sort((a,b)=>dist[a]-dist[b])[0];
+  if(!u||dist[u]===Infinity)break;
+  visited.add(u);
+  for(let v in graph[u]){
+   let alt=dist[u]+graph[u][v];
+   if(alt<dist[v]){dist[v]=alt;prev[v]=u;}
+  }
+ }
+ let path=[end],cur=end;
+ while(cur!==start&&prev[cur]){cur=prev[cur];path.unshift(cur);}
+ document.getElementById('pathResult').innerHTML=
+ `最短路徑：<b class="green-text">${path.join(' → ')}</b><br>
+ 總距離：<b>${dist[end]} km</b>`;
+}
+
+// DFS / BFS
+function graphSearch(type){
+ let start='A',visited=[],queue=[start];
+ while(queue.length){
+  let node=type==='DFS'?queue.pop():queue.shift();
+  if(visited.includes(node))continue;
+  visited.push(node);
+  let neighbors=Object.keys(graph[node]);
+  if(type==='DFS')neighbors.reverse();
+  neighbors.forEach(n=>{if(!visited.includes(n))queue.push(n)});
+ }
+ document.getElementById('searchResult').innerHTML=
+ `${type} 搜尋結果：<b class="green-text">${visited.join(' → ')}</b><br>
+ 共拜訪 ${visited.length} 個節點。`;
+}
+
+// 二元樹遍歷
+const tree={
+ value:'農場',
+ left:{value:'A區',left:{value:'A1'},right:{value:'A2'}},
+ right:{value:'B區',left:{value:'B1'},right:{value:'B2'}}
+};
+function traverse(type){
+ let result=[];
+ function pre(n){if(!n)return;result.push(n.value);pre(n.left);pre(n.right)}
+ function ino(n){if(!n)return;ino(n.left);result.push(n.value);ino(n.right)}
+ function post(n){if(!n)return;post(n.left);post(n.right);result.push(n.value)}
+ function level(n){
+  let q=[n];
+  while(q.length){
+   let x=q.shift();if(!x)continue;
+   result.push(x.value);
+   if(x.left)q.push(x.left);
+   if(x.right)q.push(x.right);
+  }
+ }
+ if(type==='前序')pre(tree);
+ if(type==='中序')ino(tree);
+ if(type==='後序')post(tree);
+ if(type==='層序')level(tree);
+ document.getElementById('treeResult').innerHTML=
+ `${type}遍歷結果：<b class="green-text">${result.join(' → ')}</b>`;
+}
 </script>
-
 </body>
 </html>
