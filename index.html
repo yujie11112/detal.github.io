@@ -1,344 +1,753 @@
-import javax.swing.*;
-import javax.swing.border.TitledBorder;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.*;
-import java.util.List;
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花東伴手禮工坊｜訂單與產線智慧排程系統（EDD 演算法 + GUI）</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1e4d7b;
+      --primary-hover: #163b5f;
+      --accent: #0f766e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
 
-public class GiftWorkshopScheduler extends JFrame {
+    * {
+      box-sizing: border-box;
+    }
 
-    // ==================== 1. 資料模型與演算法結構 ====================
-    static class GiftSpec {
-        String name;
-        int hoursPerBatch; // 每 1 單位(箱/盒)所需產線工時(小時)
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
 
-        public GiftSpec(String name, int hoursPerBatch) {
-            this.name = name;
-            this.hoursPerBatch = hoursPerBatch;
+    header {
+      background: linear-gradient(135deg, #163b5f 0%, #1e4d7b 55%, #0f766e 100%);
+      color: #fff;
+      padding: 20px 28px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 22px auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .card:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid var(--surface-alt);
+      padding-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 77, 123, 0.12);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      grid-column: span 2;
+      padding: 10px 14px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger-soft {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .btn-danger-soft:hover {
+      background: #fecaca;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .btn-xs:hover {
+      background: #e2e8f0;
+    }
+
+    .catalog-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .catalog-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .catalog-item strong {
+      display: block;
+      color: var(--text);
+    }
+
+    .catalog-item span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .kpi-value.ok {
+      color: #15803d;
+    }
+
+    .kpi-value.warn {
+      color: #b91c1c;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: #475569;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 6px;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.83rem;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pill-ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .pill-late {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .pill-urgent {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .gantt-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 125px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 640px) {
+      .gantt-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    .gantt-track {
+      position: relative;
+      height: 28px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-width: 28px;
+      transition: all 0.25s ease;
+    }
+
+    .bar-ok {
+      background: linear-gradient(90deg, #0d9488, #0f766e);
+    }
+
+    .bar-late {
+      background: linear-gradient(90deg, #dc2626, #b91c1c);
+    }
+
+    .step-log {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      max-height: 240px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    .step-log .hl-cyan { color: #38bdf8; }
+    .step-log .hl-green { color: #4ade80; }
+    .step-log .hl-red { color: #f87171; }
+    .step-log .hl-amber { color: #fbbf24; }
+
+    .note-box {
+      background: #f0f9ff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      color: #1e3a5f;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>花東伴手禮工坊｜訂單與產線智慧排程系統</h1>
+        <p>資料結構與演算法專題展示：Hash Map 品項查詢 × Min-Heap（EDD 最小交期優先）排程 × 互動 GUI</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge">Hash Map: O(1) 查工時</span>
+        <span class="badge">Min-Heap: O(log N) 急單排序</span>
+        <span class="badge">EDD 排程演算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 左側：新增訂單與品項工時表 -->
+    <div>
+      <div class="card">
+        <h2 class="card-title">1. 新增客戶訂單（插單測試）</h2>
+        <form id="orderForm">
+          <div class="form-group">
+            <label for="channel">訂單通路</label>
+            <select id="channel">
+              <option value="電商平台">電商平台</option>
+              <option value="旅行社團購">旅行社團購</option>
+              <option value="飯店合作">飯店合作</option>
+              <option value="門市預訂">門市預訂</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="giftName">伴手禮品項</label>
+            <select id="giftName">
+              <option value="剝皮辣椒禮盒">剝皮辣椒禮盒（2 hr/箱）</option>
+              <option value="花蓮手工麻糬">花蓮手工麻糬（1 hr/箱）</option>
+              <option value="紅烏龍茶酥">紅烏龍茶酥（2 hr/箱）</option>
+              <option value="小米脆餅">小米脆餅（1 hr/箱）</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quantity">訂購數量（箱）</label>
+            <input type="number" id="quantity" min="1" max="50" value="3" required />
+          </div>
+
+          <div class="form-group">
+            <label for="deadline">交貨期限（小時後截止）</label>
+            <input type="number" id="deadline" min="1" max="200" value="4" required />
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">加入訂單並執行 EDD 排程</button>
+            <button type="button" id="btnSample" class="btn-secondary">載入預設範例</button>
+            <button type="button" id="btnClear" class="btn-danger-soft">清空訂單</button>
+          </div>
+        </form>
+
+        <div class="note-box">
+          <strong>報告示範技巧：</strong>輸入「截止期限 2 小時」的急單後按下送出，觀察系統如何自動插隊到最前面並重算後續訂單是否準時。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Hash Map 品項製程表</h2>
+        <div class="catalog-list" id="catalogList"></div>
+      </div>
+    </div>
+
+    <!-- 右側：KPI、排程表格、甘特時間軸與演算法步驟 -->
+    <div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">待排程訂單數</div>
+          <div class="kpi-value" id="kpiCount">0 筆</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">產線總累積工時</div>
+          <div class="kpi-value" id="kpiTotalHours">0 hr</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">準時可交貨訂單</div>
+          <div class="kpi-value ok" id="kpiOnTime">0 筆</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">交期逾期風險</div>
+          <div class="kpi-value warn" id="kpiLate">0 筆</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h2 class="card-title" style="margin:0; border:none; padding:0;">2. 排程結果比較與明細</h2>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="btnModeEDD">EDD 最小交期優先（改善方案）</button>
+            <button type="button" class="mode-btn" id="btnModeFIFO">FIFO 下單順序（對照組）</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>順序</th>
+                <th>訂單編號</th>
+                <th>通路</th>
+                <th>品項</th>
+                <th>數量</th>
+                <th>製程耗時</th>
+                <th>開工 ~ 完工</th>
+                <th>截止期限</th>
+                <th>交期狀態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">3. 產線工時甘特時間軸視覺化</h2>
+        <div id="ganttChart" class="gantt-container"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">4. 演算法執行步驟追蹤（Min-Heap + Hash Map）</h2>
+        <div id="stepLog" class="step-log"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ==================== 1. 核心資料結構 ====================
+    // Hash Map：品項名稱 -> 單箱所需產線工時 (O(1) 查詢)
+    const giftCatalog = new Map([
+      ["剝皮辣椒禮盒", { name: "剝皮辣椒禮盒", hoursPerUnit: 2 }],
+      ["花蓮手工麻糬", { name: "花蓮手工麻糬", hoursPerUnit: 1 }],
+      ["紅烏龍茶酥", { name: "紅烏龍茶酥", hoursPerUnit: 2 }],
+      ["小米脆餅", { name: "小米脆餅", hoursPerUnit: 1 }]
+    ]);
+
+    // Min-Heap 實作：依 deadlineHour 由小到大排序（最小交期優先）
+    class MinHeapByDeadline {
+      constructor(items = []) {
+        this.heap = [];
+        for (const item of items) {
+          this.push(item);
         }
-    }
+      }
 
-    static class Order implements Comparable<Order> {
-        String orderId;
-        String channel;      // 來源通路（如：電商、團購、門市）
-        String giftName;
-        int quantity;        // 訂購數量(箱/盒)
-        int deadlineHour;   // 距離交貨截止的小時數 (EDD 排序依據)
+      size() {
+        return this.heap.length;
+      }
 
-        public Order(String orderId, String channel, String giftName, int quantity, int deadlineHour) {
-            this.orderId = orderId;
-            this.channel = channel;
-            this.giftName = giftName;
-            this.quantity = quantity;
-            this.deadlineHour = deadlineHour;
+      isEmpty() {
+        return this.heap.length === 0;
+      }
+
+      push(order) {
+        this.heap.push(order);
+        this._bubbleUp(this.heap.length - 1);
+      }
+
+      pop() {
+        if (this.isEmpty()) return null;
+        const top = this.heap[0];
+        const end = this.heap.pop();
+        if (!this.isEmpty()) {
+          this.heap[0] = end;
+          this._sinkDown(0);
         }
+        return top;
+      }
 
-        // Min-Heap 排序：截止時間越短越優先 (Earliest Due Date)
-        @Override
-        public int compareTo(Order other) {
-            return Integer.compare(this.deadlineHour, other.deadlineHour);
+      _bubbleUp(idx) {
+        const node = this.heap[idx];
+        while (idx > 0) {
+          const parentIdx = Math.floor((idx - 1) / 2);
+          const parent = this.heap[parentIdx];
+          if (node.deadlineHour >= parent.deadlineHour) break;
+          this.heap[idx] = parent;
+          idx = parentIdx;
         }
-    }
+        this.heap[idx] = node;
+      }
 
-    static class ScheduleResult {
-        int sequence;
-        Order order;
-        int workHoursNeeded;
-        int startHour;
-        int finishHour;
-        boolean onTime;
+      _sinkDown(idx) {
+        const length = this.heap.length;
+        const node = this.heap[idx];
+        while (true) {
+          let leftIdx = 2 * idx + 1;
+          let rightIdx = 2 * idx + 2;
+          let smallest = idx;
 
-        public ScheduleResult(int sequence, Order order, int workHoursNeeded,
-                              int startHour, int finishHour, boolean onTime) {
-            this.sequence = sequence;
-            this.order = order;
-            this.workHoursNeeded = workHoursNeeded;
-            this.startHour = startHour;
-            this.finishHour = finishHour;
-            this.onTime = onTime;
+          if (leftIdx < length && this.heap[leftIdx].deadlineHour < this.heap[smallest].deadlineHour) {
+            smallest = leftIdx;
+          }
+          if (rightIdx < length && this.heap[rightIdx].deadlineHour < this.heap[smallest].deadlineHour) {
+            smallest = rightIdx;
+          }
+          if (smallest === idx) break;
+
+          this.heap[idx] = this.heap[smallest];
+          this.heap[smallest] = node;
+          idx = smallest;
         }
+      }
     }
 
-    // ==================== 2. 核心資料結構 ====================
-    // Hash Map：快速查詢各伴手禮品項的製程耗時 O(1)
-    private final Map<String, GiftSpec> giftCatalog = new HashMap<>();
-    // Min-Heap：依交貨截止時間自動排序待排程訂單 O(log N)
-    private final PriorityQueue<Order> orderHeap = new PriorityQueue<>();
+    // ==================== 2. 系統狀態 ====================
+    let orders = [];
+    let seqCounter = 104;
+    let scheduleMode = "EDD"; // "EDD" 或 "FIFO"
 
-    private int orderSeqCounter = 104;
-
-    // ==================== 3. GUI 元件 ====================
-    private JComboBox<String> cmbChannel;
-    private JComboBox<String> cmbGift;
-    private JTextField txtQty;
-    private JTextField txtDeadline;
-
-    private DefaultTableModel pendingTableModel;
-    private DefaultTableModel scheduleTableModel;
-    private JTextArea summaryArea;
-
-    public GiftWorkshopScheduler() {
-        setTitle("花東伴手禮工坊訂單與產線智慧排程系統 (EDD 演算法 + GUI)");
-        setSize(1120, 680);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-
-        initGiftCatalog();
-        initSampleOrders();
-        initUI();
-        refreshPendingTable();
-        runEDDScheduling(); // 啟動時先產生初始排程結果
+    function getDefaultOrders() {
+      return [
+        { id: "O101", channel: "旅行社團購", giftName: "剝皮辣椒禮盒", quantity: 4, deadlineHour: 14 },
+        { id: "O102", channel: "電商平台", giftName: "花蓮手工麻糬", quantity: 5, deadlineHour: 6 },
+        { id: "O103", channel: "台東門市預訂", giftName: "紅烏龍茶酥", quantity: 3, deadlineHour: 10 }
+      ];
     }
 
-    private void initGiftCatalog() {
-        giftCatalog.put("剝皮辣椒禮盒", new GiftSpec("剝皮辣椒禮盒", 2));
-        giftCatalog.put("花蓮手工麻糬", new GiftSpec("花蓮手工麻糬", 1));
-        giftCatalog.put("紅烏龍茶酥", new GiftSpec("紅烏龍茶酥", 2));
-        giftCatalog.put("小米脆餅", new GiftSpec("小米脆餅", 1));
-    }
+    // ==================== 3. 排程演算法 ====================
+    function computeSchedule(orderList, mode) {
+      const logs = [];
+      let orderedQueue = [];
 
-    private void initSampleOrders() {
-        orderHeap.offer(new Order("O101", "旅行社團購", "剝皮辣椒禮盒", 4, 14));
-        orderHeap.offer(new Order("O102", "電商平台", "花蓮手工麻糬", 5, 6));
-        orderHeap.offer(new Order("O103", "台東門市預訂", "紅烏龍茶酥", 3, 10));
-    }
+      if (mode === "EDD") {
+        logs.push('<span class="hl-cyan">[Step 1 - Min-Heap 建堆]</span> 將 ' + orderList.length + ' 筆訂單依「交貨截止時間」由小到大排序（Earliest Due Date）：');
+        const heap = new MinHeapByDeadline(orderList);
+        let rank = 1;
+        while (!heap.isEmpty()) {
+          const item = heap.pop();
+          orderedQueue.push(item);
+          logs.push(`   堆頂取出 #${rank++}：${item.id}（${item.giftName}，截止 ${item.deadlineHour} hr）`);
+        }
+      } else {
+        logs.push('<span class="hl-amber">[對照組 - FIFO 順序]</span> 依訂單建立先後順序直接排入產線：');
+        orderedQueue = [...orderList];
+      }
 
-    // ==================== 4. GUI 介面建置 ====================
-    private void initUI() {
-        setLayout(new BorderLayout(10, 10));
+      logs.push('<span class="hl-cyan">[Step 2 - Hash Map 查工時與累積排程]</span>');
+      let currentHour = 0;
+      const rows = [];
+      let onTimeCount = 0;
+      let lateCount = 0;
 
-        // 頂部標題列
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(new Color(44, 62, 80));
-        headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+      orderedQueue.forEach((order, index) => {
+        const spec = giftCatalog.get(order.giftName); // Hash Map O(1) 查詢
+        const duration = spec.hoursPerUnit * order.quantity;
+        const startHour = currentHour;
+        const finishHour = startHour + duration;
+        const isOnTime = finishHour <= order.deadlineHour;
 
-        JLabel titleLabel = new JLabel("花東伴手禮工坊｜訂單與產線排程系統");
-        titleLabel.setForeground(Color.WHITE);
-        titleLabel.setFont(new Font("Microsoft JhengHei", Font.BOLD, 18));
+        if (isOnTime) onTimeCount++;
+        else lateCount++;
 
-        JLabel specLabel = new JLabel("品項工時：剝皮辣椒 2h/箱、手工麻糬 1h/箱、紅烏龍茶酥 2h/箱、小米脆餅 1h/箱");
-        specLabel.setForeground(new Color(214, 234, 248));
-        specLabel.setFont(new Font("Microsoft JhengHei", Font.PLAIN, 13));
-
-        headerPanel.add(titleLabel, BorderLayout.WEST);
-        headerPanel.add(specLabel, BorderLayout.EAST);
-        add(headerPanel, BorderLayout.NORTH);
-
-        // 左側：新增訂單表單
-        add(createOrderInputPanel(), BorderLayout.WEST);
-
-        // 右側：上方待排程訂單 + 中間 EDD 排程結果 + 下方排程分析摘要
-        JSplitPane rightSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-        rightSplit.setResizeWeight(0.32);
-
-        JPanel topRight = new JPanel(new BorderLayout());
-        topRight.add(createPendingTablePanel(), BorderLayout.CENTER);
-
-        JSplitPane bottomSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-        bottomSplit.setResizeWeight(0.68);
-        bottomSplit.setTopComponent(createScheduleTablePanel());
-        bottomSplit.setBottomComponent(createSummaryPanel());
-
-        rightSplit.setTopComponent(topRight);
-        rightSplit.setBottomComponent(bottomSplit);
-        add(rightSplit, BorderLayout.CENTER);
-    }
-
-    private JPanel createOrderInputPanel() {
-        JPanel panel = new JPanel(new GridLayout(6, 2, 8, 10));
-        panel.setPreferredSize(new Dimension(310, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(5, 10, 5, 5),
-                BorderFactory.createTitledBorder(
-                        BorderFactory.createLineBorder(new Color(52, 152, 219)),
-                        "新增客戶訂單 (Min-Heap)",
-                        TitledBorder.LEFT, TitledBorder.TOP,
-                        new Font("Microsoft JhengHei", Font.BOLD, 14))
-        ));
-
-        cmbChannel = new JComboBox<>(new String[]{"電商平台", "旅行社團購", "飯店合作", "門市預訂"});
-        cmbGift = new JComboBox<>(giftCatalog.keySet().toArray(new String[0]));
-        txtQty = new JTextField("3");
-        txtDeadline = new JTextField("4");
-
-        JButton btnAdd = new JButton("加入訂單並重新排程");
-        btnAdd.setBackground(new Color(41, 128, 185));
-        btnAdd.setForeground(Color.WHITE);
-        btnAdd.setFont(new Font("Microsoft JhengHei", Font.BOLD, 13));
-        btnAdd.addActionListener(e -> handleAddOrder());
-
-        JButton btnClear = new JButton("清空所有訂單");
-        btnClear.setFont(new Font("Microsoft JhengHei", Font.PLAIN, 13));
-        btnClear.addActionListener(e -> handleClearOrders());
-
-        panel.add(new JLabel("訂單通路："));
-        panel.add(cmbChannel);
-        panel.add(new JLabel("伴手禮品項："));
-        panel.add(cmbGift);
-        panel.add(new JLabel("訂購數量(箱)："));
-        panel.add(txtQty);
-        panel.add(new JLabel("交貨期限(小時)："));
-        panel.add(txtDeadline);
-        panel.add(btnAdd);
-        panel.add(btnClear);
-
-        return panel;
-    }
-
-    private JPanel createPendingTablePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Color.GRAY),
-                "待排程訂單池 (依截止時間 Min-Heap 排序)",
-                TitledBorder.LEFT, TitledBorder.TOP,
-                new Font("Microsoft JhengHei", Font.BOLD, 13)));
-
-        String[] cols = {"訂單編號", "通路", "品項", "數量(箱)", "截止期限(小時)"};
-        pendingTableModel = new DefaultTableModel(cols, 0);
-        JTable table = new JTable(pendingTableModel);
-        table.setRowHeight(22);
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
-        return panel;
-    }
-
-    private JPanel createScheduleTablePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Color.GRAY),
-                "EDD 產線排程結果 (Earliest Due Date 演算法輸出)",
-                TitledBorder.LEFT, TitledBorder.TOP,
-                new Font("Microsoft JhengHei", Font.BOLD, 13)));
-
-        String[] cols = {"排程順序", "訂單編號", "品項", "數量", "製程耗時", "開工~完工", "截止期限", "交期狀態"};
-        scheduleTableModel = new DefaultTableModel(cols, 0);
-        JTable table = new JTable(scheduleTableModel);
-        table.setRowHeight(24);
-
-        // 交期狀態上色
-        table.getColumnModel().getColumn(7).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable tbl, Object val, boolean isSel, boolean hasFocus, int row, int col) {
-                Component c = super.getTableCellRendererComponent(tbl, val, isSel, hasFocus, row, col);
-                String status = val != null ? val.toString() : "";
-                if (status.contains("逾期")) {
-                    c.setForeground(new Color(192, 57, 43));
-                    c.setFont(c.getFont().deriveFont(Font.BOLD));
-                } else {
-                    c.setForeground(new Color(39, 174, 96));
-                    c.setFont(c.getFont().deriveFont(Font.BOLD));
-                }
-                return c;
-            }
+        rows.push({
+          sequence: index + 1,
+          ...order,
+          hoursPerUnit: spec.hoursPerUnit,
+          duration,
+          startHour,
+          finishHour,
+          isOnTime
         });
 
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
-        return panel;
+        const statusText = isOnTime ? '<span class="hl-green">準時</span>' : '<span class="hl-red">逾期風險</span>';
+        logs.push(
+          `   第 ${index + 1} 順位 ${order.id}：查表得 ${spec.hoursPerUnit}h × ${order.quantity}箱 = ${duration}h，` +
+          `排程 ${startHour}h ~ ${finishHour}h（截止 ${order.deadlineHour}h）→ ${statusText}`
+        );
+
+        currentHour = finishHour;
+      });
+
+      return {
+        rows,
+        totalHours: currentHour,
+        onTimeCount,
+        lateCount,
+        logs
+      };
     }
 
-    private JPanel createSummaryPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Color.GRAY),
-                "排程分析與演算法說明",
-                TitledBorder.LEFT, TitledBorder.TOP,
-                new Font("Microsoft JhengHei", Font.BOLD, 13)));
-
-        summaryArea = new JTextArea();
-        summaryArea.setEditable(false);
-        summaryArea.setFont(new Font("Microsoft JhengHei", Font.PLAIN, 13));
-        panel.add(new JScrollPane(summaryArea), BorderLayout.CENTER);
-        return panel;
+    // ==================== 4. 畫面渲染 ====================
+    function renderCatalog() {
+      const container = document.getElementById("catalogList");
+      container.innerHTML = "";
+      for (const [, item] of giftCatalog.entries()) {
+        const div = document.createElement("div");
+        div.className = "catalog-item";
+        div.innerHTML = `<strong>${item.name}</strong><span>${item.hoursPerUnit} 小時 / 箱</span>`;
+        container.appendChild(div);
+      }
     }
 
-    // ==================== 5. 業務操作與 EDD 排程演算法 ====================
-    private void handleAddOrder() {
-        try {
-            String channel = (String) cmbChannel.getSelectedItem();
-            String gift = (String) cmbGift.getSelectedItem();
-            int qty = Integer.parseInt(txtQty.getText().trim());
-            int deadline = Integer.parseInt(txtDeadline.getText().trim());
+    function renderAll() {
+      const result = computeSchedule(orders, scheduleMode);
 
-            if (qty <= 0 || deadline <= 0) throw new NumberFormatException();
+      // 更新 KPI
+      document.getElementById("kpiCount").textContent = `${orders.length} 筆`;
+      document.getElementById("kpiTotalHours").textContent = `${result.totalHours} hr`;
+      document.getElementById("kpiOnTime").textContent = `${result.onTimeCount} 筆`;
+      document.getElementById("kpiLate").textContent = `${result.lateCount} 筆`;
 
-            String id = "O" + (orderSeqCounter++);
-            orderHeap.offer(new Order(id, channel, gift, qty, deadline));
-
-            refreshPendingTable();
-            runEDDScheduling();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "請輸入大於 0 的整數數量與截止小時數！", "輸入提示", JOptionPane.WARNING_MESSAGE);
-        }
-    }
-
-    private void handleClearOrders() {
-        orderHeap.clear();
-        refreshPendingTable();
-        scheduleTableModel.setRowCount(0);
-        summaryArea.setText("目前無待排程訂單。可於左側新增訂單測試 EDD 排程。\n");
-    }
-
-    private void refreshPendingTable() {
-        pendingTableModel.setRowCount(0);
-        List<Order> tempList = new ArrayList<>(orderHeap);
-        Collections.sort(tempList);
-        for (Order o : tempList) {
-            pendingTableModel.addRow(new Object[]{
-                    o.orderId, o.channel, o.giftName, o.quantity, o.deadlineHour + " hr"
-            });
-        }
-    }
-
-    // 核心演算法：複製 Min-Heap 進行 EDD 模擬排程，保留原始佇列狀態
-    private void runEDDScheduling() {
-        scheduleTableModel.setRowCount(0);
-        if (orderHeap.isEmpty()) {
-            summaryArea.setText("尚無訂單可排程。\n");
-            return;
-        }
-
-        PriorityQueue<Order> heapCopy = new PriorityQueue<>(orderHeap);
-        List<ScheduleResult> results = new ArrayList<>();
-        int currentHour = 0;
-        int seq = 1;
-        int delayedCount = 0;
-
-        while (!heapCopy.isEmpty()) {
-            Order currentOrder = heapCopy.poll(); // 取出截止時間最短的訂單
-            GiftSpec spec = giftCatalog.get(currentOrder.giftName); // Hash Map O(1) 查製程工時
-            int duration = spec.hoursPerBatch * currentOrder.quantity;
-
-            int start = currentHour;
-            int finish = start + duration;
-            boolean onTime = finish <= currentOrder.deadlineHour;
-            if (!onTime) delayedCount++;
-
-            results.add(new ScheduleResult(seq++, currentOrder, duration, start, finish, onTime));
-            currentHour = finish;
-        }
-
-        for (ScheduleResult r : results) {
-            scheduleTableModel.addRow(new Object[]{
-                    "第 " + r.sequence + " 順位",
-                    r.order.orderId,
-                    r.order.giftName,
-                    r.order.quantity + " 箱",
-                    r.workHoursNeeded + " hr",
-                    r.startHour + "h ~ " + r.finishHour + "h",
-                    r.order.deadlineHour + " hr",
-                    r.onTime ? "準時可交貨" : "交期逾期風險"
-            });
-        }
-
-        summaryArea.setText(String.format(
-                "總排程訂單數：%d 筆｜產線總累積工時：%d 小時｜準時訂單：%d 筆｜逾期風險訂單：%d 筆\n" +
-                "說明：系統以 Min-Heap 依「交貨截止時間」由近到遠排序，並透過 Hash Map 查詢品項製程耗時，" +
-                "逐筆計算累積完工時間是否早於截止期限。",
-                results.size(), currentHour, results.size() - delayedCount, delayedCount
-        ));
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new GiftWorkshopScheduler().setVisible(true));
-    }
-}
+      // 更新表格
+      const tbody = document.get
