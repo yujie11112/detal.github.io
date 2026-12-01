@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花東伴手禮工坊 訂單與產線排程</title>
 <style>
-:root{--g:#16a34a;--g2:#22c55e;--gl:#e8f6ee;--bg:#f3f5f4;--ink:#16231c;--sub:#6b7c72;--line:#e6ece8;--bad:#dc2626;--amb:#f59e0b}
+:root{--g:#16a34a;--g2:#22c55e;--gl:#e8f6ee;--bg:#f3f5f4;--ink:#16231c;--sub:#6b7c72;--line:#e6ece8;--bad:#dc2626;--amb:#f59e0b;--sky:#0ea5e9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;font-size:14px;line-height:1.5}
-.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:228px 1fr;min-height:100vh}
 .side{background:#fff;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
 .logo{display:flex;align-items:center;gap:8px;font-size:17px}
 .logo span{background:var(--g);width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
@@ -20,12 +20,13 @@ nav a.on{background:var(--gl);color:var(--g);border-left:3px solid var(--g)}
 .foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;background:var(--gl);padding:12px;border-radius:12px}
 .foot small{color:var(--sub)}
 .foot b{font-size:13px}
-main{padding:16px 22px 40px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+main{padding:16px 22px 48px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;gap:10px;flex-wrap:wrap}
 .topbar h1{margin:0;font-size:18px}
-.user{display:flex;align-items:center;gap:10px}
+.top-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.user{display:flex;align-items:center;gap:10px;margin-left:6px}
 .user small{display:block;color:var(--sub);font-size:11px}
-.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--g2),#0ea5e9);color:#fff;display:grid;place-items:center;font-weight:700}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--g2),var(--sky));color:#fff;display:grid;place-items:center;font-weight:700}
 .hello{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
 .hello h2{margin:0;font-size:20px}
 .hello p{margin:2px 0 0;color:var(--sub);font-size:12px}
@@ -34,24 +35,39 @@ label{display:flex;flex-direction:column;font-size:11px;color:var(--sub);gap:3px
 input,select,button{font:inherit;color:var(--ink);padding:7px 10px;border:1px solid #d3ddd7;background:#fff;border-radius:9px;outline:none}
 input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(22,163,74,.15)}
 input[type=checkbox]{width:17px;height:17px;padding:0;accent-color:var(--g)}
-button{cursor:pointer;font-weight:600}
+button{cursor:pointer;font-weight:600;transition:.15s}
+button:disabled{opacity:.45;cursor:not-allowed}
 .btn{background:var(--g);border-color:var(--g);color:#fff}
+.btn:hover:not(:disabled){background:#15803d}
 .ghost{background:#fff;color:var(--g);border-color:var(--g)}
+.ghost:hover:not(:disabled){background:var(--gl)}
+.secbtn{background:#fff;color:var(--ink);border-color:#d3ddd7}
+.secbtn:hover:not(:disabled){background:#f4f7f5}
 .mini{padding:4px 10px;font-size:12px;background:var(--g);border-color:var(--g);color:#fff}
-.del{padding:3px 9px;font-size:12px;color:var(--bad);border-color:#f3c9c9}
+.mini-ghost{padding:4px 10px;font-size:12px;background:#fff;border-color:#d3ddd7;color:var(--ink)}
+.mini-ghost:hover:not(:disabled){background:#f4f7f5}
+.del{padding:3px 9px;font-size:12px;color:var(--bad);border-color:#f3c9c9;background:#fff}
+.del:hover{background:#fef2f2}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(20,60,40,.04)}
-.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .chip{background:var(--gl);color:var(--g);font-size:11px;padding:2px 10px;border-radius:99px;font-weight:600}
 .chip.bad{background:#fee2e2;color:var(--bad)}
-.row1{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px}
+.chip.amb{background:#fef3c7;color:#92400e}
+.row1{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:16px}
 .row2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
-.row3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
-.weather{background:linear-gradient(160deg,#fff7e0,#e8f6ee);display:flex;flex-direction:column;justify-content:space-between;min-height:200px}
-.loc{background:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600;align-self:flex-start}
-.wt{display:flex;justify-content:space-between;align-items:center}
-.big{font-size:42px;font-weight:700}
-.sun{font-size:54px}
-.wsub{display:flex;justify-content:space-between;color:var(--sub);font-size:12px}
+.row3{display:grid;grid-template-columns:2.1fr 1fr;gap:16px}
+.health{background:linear-gradient(155deg,#f1fbf5,#ffffff);display:flex;flex-direction:column;justify-content:space-between;min-height:200px;gap:10px}
+.h-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h-date{font-size:12px;color:var(--sub);font-weight:600}
+.h-kpi{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.h-kpi b{font-size:36px;line-height:1.1}
+.h-kpi span{font-size:12px;color:var(--sub)}
+.pbar{height:8px;background:#e6ece8;border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--g2));border-radius:99px;transition:width .3s}
+.h-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.h-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.h-box small{display:block;color:var(--sub);font-size:11px}
+.h-box b{font-size:13px}
 .gw{position:relative}
 #gauge{width:100%;display:block}
 .gmid{position:absolute;left:0;right:0;bottom:6px;text-align:center}
@@ -66,6 +82,7 @@ button{cursor:pointer;font-weight:600}
 .stat em{font-style:normal;font-size:12px}
 .ok{color:var(--g)}
 .bad{color:var(--bad)}
+.amb{color:#b45309}
 .empty{color:var(--sub);padding:20px 0;text-align:center}
 .photo{border-radius:16px;min-height:330px;position:relative;overflow:hidden;background:linear-gradient(180deg,#fbbf5a 0%,#fde2a8 28%,#bfe3a5 29%,#4ea84a 100%);border:1px solid var(--line)}
 .photo svg{position:absolute;inset:0;width:100%;height:100%}
@@ -75,48 +92,91 @@ button{cursor:pointer;font-weight:600}
 .hc-g div{border:1px solid var(--line);border-radius:9px;padding:6px 8px}
 .hc-g small{display:block;color:var(--sub);font-size:11px}
 .hc-g b{font-size:13px}
+.gantt-wrap{display:flex;flex-direction:column;gap:10px}
+.g-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding-left:72px}
+.g-row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px}
+.g-lbl{font-weight:700;font-size:12px;color:var(--ink);background:var(--gl);border-radius:8px;padding:6px 8px;text-align:center}
+.g-track{position:relative;height:40px;background:#f7faf8;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.g-blk{position:absolute;top:4px;bottom:4px;border-radius:7px;padding:0 7px;display:flex;align-items:center;gap:4px;color:#fff;font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.g-blk.late{outline:2px solid var(--bad);outline-offset:-2px}
+.g-blk.rush::after{content:"急";background:#fef3c7;color:#92400e;font-size:10px;padding:0 4px;border-radius:4px;margin-left:auto}
+.filters{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{padding:4px 11px;border-radius:99px;font-size:12px;border:1px solid var(--line);background:#f8faf9;color:var(--sub);font-weight:600}
+.tab.on{background:var(--g);border-color:var(--g);color:#fff}
 .wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:860px}
+table{width:100%;border-collapse:collapse;min-width:980px}
 th{color:var(--sub);font-size:12px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:#f8faf9;white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
 tr.dn td{color:#9aaba1}
 tr.dn .nm{text-decoration:line-through}
-.bd{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.note-sub{display:block;font-size:11px;color:var(--sub);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600}
 .bd.run{background:var(--g);color:#fff}
 .bd.wait{background:#eef2f0;color:var(--sub)}
 .bd.fin{background:#dcfce7;color:var(--g)}
-.bd.late{background:#fee2e2;color:var(--bad);margin-left:6px}
+.bd.late{background:#fee2e2;color:var(--bad);margin-left:5px}
 .bd.rush{background:#fef3c7;color:#92400e}
-.pr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.bd.line{background:#e0f2fe;color:#0369a1}
+.pr{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);border-radius:8px;cursor:pointer;transition:.12s}
+.pr:hover{background:#f7faf8}
+.pr.active{background:var(--gl)}
 .pr:last-child{border:0}
 .pr .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--gl);font-size:18px}
 .pr .mid{flex:1}
 .pr .bar{height:6px;background:#eef2f0;border-radius:9px;margin-top:4px;overflow:hidden}
 .pr .bar i{display:block;height:100%;border-radius:9px}
 .pr small{color:var(--sub)}
-dialog{border:0;border-radius:16px;padding:20px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog{border:0;border-radius:16px;padding:20px;width:min(460px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.wide{width:min(760px,95vw)}
 dialog::backdrop{background:rgba(10,30,20,.45)}
 dialog h3{margin:0 0 12px}
 .fg{display:grid;gap:10px}
 .fg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-@media(max-width:1000px){.row1,.row2,.row3{grid-template-columns:1fr}.stk{grid-template-columns:1fr 1fr}}
+.cmp-table{width:100%;min-width:600px;border-collapse:collapse}
+.cmp-table th,.cmp-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.cmp-best{background:#f0fdf4}
+.toast{position:fixed;right:18px;bottom:18px;background:#16231c;color:#fff;padding:10px 15px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);pointer-events:none;transition:.22s;z-index:99}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1080px){.row1,.row2,.row3{grid-template-columns:1fr}.stk{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 14px}.search,.foot{display:none}nav{flex-direction:row;flex-wrap:wrap}main{padding:12px}}
-@media print{.side,.ctl,.noprint{display:none}.app{display:block}.card{box-shadow:none}}
+@media print{.side,.ctl,.noprint,.filters,.toast{display:none!important}.app{display:block}.card{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="side">
 <div class="logo"><span>🌾</span><b>花東工坊</b></div>
-<input class="search" id="q" placeholder="搜尋客戶…" oninput="render()">
-<nav><a class="on" href="#top">▦ 排程儀表板</a><a href="#chart">📈 完工趨勢</a><a href="#orders">📋 工單管理</a><a href="#products">🍡 品項摘要</a></nav>
-<div class="foot"><small>目前演算法</small><b id="algo">-</b><button class="ghost" onclick="resetAll()">重設範例資料</button></div>
+<input class="search" id="q" placeholder="搜尋客戶或備註…" oninput="render()">
+<nav>
+<a class="on" href="#top">▦ 排程儀表板</a>
+<a href="#ganttSec">📊 產線甘特圖</a>
+<a href="#chart">📈 完工趨勢</a>
+<a href="#orders">📋 工單管理</a>
+<a href="#products">🍡 品項摘要</a>
+</nav>
+<div class="foot">
+<small>目前演算法</small>
+<b id="algo">-</b>
+<button class="ghost" onclick="openCompare()">⚡ 演算法比較</button>
+<button class="secbtn" onclick="resetAll()">重設範例資料</button>
+</div>
 </aside>
 <main id="top">
-<div class="topbar"><h1>Dashboard</h1><div class="user"><span class="av">工</span><div><b>產線管理員</b><small>花蓮・台東</small></div></div></div>
+<div class="topbar">
+<h1>產線排程儀表板</h1>
+<div class="top-acts">
+<button class="secbtn noprint" id="undoBtn" onclick="undo()" disabled>↩ 復原</button>
+<button class="secbtn noprint" onclick="openCompare()">⚡ 模擬比較</button>
+<button class="secbtn noprint" onclick="$('impFile').click()">⇧ 匯入 JSON</button>
+<input id="impFile" type="file" accept=".json,application/json" style="display:none" onchange="importJson(this)">
+<button class="secbtn noprint" onclick="window.print()">🖨 列印</button>
+<div class="user"><span class="av">工</span><div><b>產線管理員</b><small>花蓮・台東</small></div></div>
+</div>
+</div>
 <div class="hello">
-<div><h2 id="hi"></h2><p>即時掌握伴手禮產線:插單、改交期,生產順序與完工時間立即重算</p></div>
+<div><h2 id="hi"></h2><p>即時掌握伴手禮產線：支援多產線分配、插單、編輯與演算法模擬，生產順序立即重算</p></div>
 <div class="ctl">
 <label>排序規則<select id="rule" onchange="render()">
 <option value="edf">最早交期 (Min-Heap)</option>
@@ -124,17 +184,35 @@ dialog h3{margin:0 0 12px}
 <option value="profit">利潤優先 (Quick Sort)</option>
 <option value="spt">製程最短 (Merge Sort)</option>
 </select></label>
+<label>產線數量<select id="lines" onchange="render()">
+<option value="1">1 條產線</option>
+<option value="2">2 條產線 (A/B)</option>
+<option value="3">3 條產線 (A/B/C)</option>
+</select></label>
 <label>產線開工時間<input id="start" type="datetime-local" onchange="render()"></label>
 <button class="btn" onclick="exportJson()">⇩ 匯出 JSON</button>
 </div>
 </div>
 <section class="row1">
-<div class="card weather"><span class="loc">📍 花蓮市</span><b id="wDate"></b><div class="wt"><span class="big">28°C</span><span class="sun">⛅</span></div><div class="wsub"><span>最高 32°　最低 18°</span><span>晴時多雲(示意)</span></div></div>
+<div class="card health">
+<div class="h-top"><span class="h-date" id="todayDate">-</span><span class="chip" id="lineChip">1 條產線運行</span></div>
+<div class="h-kpi"><div><small style="color:var(--sub);display:block">預計準時交貨率</small><b id="kpiRate">100%</b></div><span id="kpiDone">0 / 0 張已完工</span></div>
+<div class="pbar"><i id="kpiBar" style="width:0%"></i></div>
+<div class="h-grid">
+<div class="h-box"><small>急件插單</small><b id="kpiRush">0 張</b></div>
+<div class="h-box"><small>最緊迫寬裕</small><b id="kpiSlack">-</b></div>
+<div class="h-box"><small>整體預估</small><b id="kpiSpan">-</b></div>
+</div>
+</div>
 <div class="card"><div class="ch"><b>待產量概覽</b><span class="chip">依製程工時</span></div><div class="gw"><svg id="gauge" viewBox="0 0 240 135"></svg><div class="gmid"><b id="gTot">0h</b><small>待產總工時</small></div></div><div class="legend" id="legend"></div></div>
 <div class="stk">
 <div class="card stat"><small>待處理工單</small><b id="sWait">0</b><em id="sWaitN"></em></div>
 <div class="card stat"><small>待處理利潤</small><b id="sProfit">0</b><em id="sEnd" class="ok"></em></div>
 </div>
+</section>
+<section class="card" id="ganttSec">
+<div class="ch"><b>產線甘特圖 (Gantt Timeline)</b><span class="chip" id="ganttChip">-</span></div>
+<div id="ganttBox"></div>
 </section>
 <section class="row2" id="chart">
 <div class="card"><div class="ch"><b>完工進度 vs 截止時間</b><span class="chip" id="cChip">-</span></div><div id="chartBox"></div><div class="legend"><span><i style="background:var(--g)"></i>預計完工(小時)</span><span><i style="background:var(--amb)"></i>截止時間(小時)</span><span><i style="background:var(--bad)"></i>逾期</span></div></div>
@@ -145,48 +223,99 @@ dialog h3{margin:0 0 12px}
 </section>
 <section class="row3">
 <div class="card" id="orders">
-<div class="ch"><b>工單管理</b><div class="noprint"><button class="mini" onclick="openAdd()">＋ 新增訂單</button></div></div>
+<div class="ch"><b>工單管理</b><div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini-ghost" id="clrDoneBtn" onclick="clearDone()" style="display:none">清除已完成</button><button class="mini" onclick="openAdd()">＋ 新增訂單</button></div></div>
+<div class="filters noprint">
+<div class="tabs" id="statusTabs"></div>
+<select id="prodFilter" onchange="render()"><option value="">全部品項</option></select>
+</div>
 <div class="wrap"><table>
-<thead><tr><th>#</th><th>客戶</th><th>品項</th><th>數量</th><th>製程(分)</th><th>截止時間(可改)</th><th>利潤</th><th>插單</th><th>預計完工</th><th>狀態</th><th class="noprint"></th></tr></thead>
+<thead><tr><th>#</th><th>產線</th><th>客戶</th><th>品項</th><th>數量</th><th>製程</th><th>開工 / 完工</th><th>截止時間(可改)</th><th>寬裕度</th><th>利潤</th><th>插單</th><th>狀態</th><th class="noprint">操作</th></tr></thead>
 <tbody id="body"></tbody>
 </table></div>
 </div>
-<div class="card" id="products"><div class="ch"><b>品項待產摘要</b><span class="chip">Queue</span></div><div id="prodList"></div></div>
+<div class="card" id="products"><div class="ch"><b>品項待產摘要</b><span class="chip">點擊篩選</span></div><div id="prodList"></div></div>
 </section>
 </main>
 </div>
 <dialog id="dlg">
-<h3>新增訂單</h3>
+<h3 id="dlgTitle">新增訂單</h3>
 <div class="fg">
 <label>客戶<input id="dCust" value="新客戶"></label>
 <div class="two"><label>品項<select id="dProd"></select></label><label>數量<input id="dQty" type="number" min="1" value="10"></label></div>
 <div class="two"><label>截止時間<input id="dDl" type="datetime-local"></label><label>利潤(NT$)<input id="dProfit" type="number" min="0" value="1000"></label></div>
+<label>備註<input id="dNote" placeholder="例：禮盒包裝、急件宅配…"></label>
 <label style="flex-direction:row;align-items:center;gap:8px"><input id="dRush" type="checkbox">插單(優先處理)</label>
 </div>
-<div class="acts"><button class="ghost" onclick="document.getElementById('dlg').close()">取消</button><button class="btn" onclick="addOrder()">新增</button></div>
+<div class="acts"><button class="ghost" onclick="$('dlg').close()">取消</button><button class="btn" id="dlgSubmit" onclick="saveOrder()">新增</button></div>
 </dialog>
+<dialog id="cmpDlg" class="wide">
+<div class="ch"><h3>⚡ 排程演算法模擬比較</h3><span class="chip" id="cmpInfo">-</span></div>
+<div class="wrap"><table class="cmp-table">
+<thead><tr><th>演算法規則</th><th>逾期張數</th><th>總延遲時間</th><th>全部完工時間</th><th>準時利潤</th><th>操作</th></tr></thead>
+<tbody id="cmpBody"></tbody>
+</table></div>
+<div class="acts"><button class="ghost" onclick="$('cmpDlg').close()">關閉</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
 <script>
-const PROD={"花蓮麻糬":{t:3,e:"🍡",c:"#f59e0b"},"池上米餅":{t:4,e:"🍘",c:"#16a34a"},"剝皮辣椒":{t:2,e:"🌶️",c:"#dc2626"},"鹿野紅烏龍":{t:1,e:"🍵",c:"#7c3aed"},"洛神花茶":{t:2,e:"🌺",c:"#db2777"},"鳳梨酥":{t:5,e:"🍍",c:"#0ea5e9"}};
-const KEY="hd_orders_v3";
+const PROD={
+"花蓮麻糬":{t:3,e:"🍡",c:"#f59e0b"},
+"池上米餅":{t:4,e:"🍘",c:"#16a34a"},
+"剝皮辣椒":{t:2,e:"🌶️",c:"#dc2626"},
+"鹿野紅烏龍":{t:1,e:"🍵",c:"#7c3aed"},
+"洛神花茶":{t:2,e:"🌺",c:"#db2777"},
+"鳳梨酥":{t:5,e:"🍍",c:"#0ea5e9"}
+};
+const KEY="hd_orders_v4";
+const LINE_NAMES=["產線 A","產線 B","產線 C"];
 const $=id=>document.getElementById(id);
-const H=36e5;
+const H=36e5,M=6e4;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const proc=o=>PROD[o.prod].t*o.qty;
-const toLocal=ms=>new Date(ms-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const toLocal=ms=>new Date(ms-new Date().getTimezoneOffset()*M).toISOString().slice(0,16);
 const fmt=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,"0");return p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())};
+const fmtHM=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,"0");return p(d.getHours())+":"+p(d.getMinutes())};
+const fmtDur=min=>{const s=min<0?"-":"",a=Math.abs(Math.round(min));return a>=60?s+(a/60).toFixed(1)+"h":s+a+"m"};
 const seed=()=>{const n=Date.now();return[
-{id:1,cust:"太魯閣民宿",prod:"花蓮麻糬",qty:30,deadline:n+5*H,profit:1800,rush:false,done:false},
-{id:2,cust:"池上便當店",prod:"池上米餅",qty:20,deadline:n+9*H,profit:2400,rush:false,done:false},
-{id:3,cust:"鹿野茶坊",prod:"鹿野紅烏龍",qty:60,deadline:n+3*H,profit:1500,rush:false,done:false},
-{id:4,cust:"伴手禮專賣店",prod:"剝皮辣椒",qty:50,deadline:n+7*H,profit:2000,rush:false,done:false},
-{id:5,cust:"機場快閃店",prod:"鳳梨酥",qty:25,deadline:n+12*H,profit:3200,rush:false,done:false},
-{id:6,cust:"富里農會",prod:"洛神花茶",qty:40,deadline:n+10*H,profit:1600,rush:false,done:false}]};
+{id:1,cust:"太魯閣民宿",prod:"花蓮麻糬",qty:30,deadline:n+5*H,profit:1800,rush:false,done:false,note:"早班配送"},
+{id:2,cust:"池上便當店",prod:"池上米餅",qty:20,deadline:n+9*H,profit:2400,rush:false,done:false,note:""},
+{id:3,cust:"鹿野茶坊",prod:"鹿野紅烏龍",qty:60,deadline:n+3*H,profit:1500,rush:false,done:false,note:"真空包裝"},
+{id:4,cust:"伴手禮專賣店",prod:"剝皮辣椒",qty:50,deadline:n+7*H,profit:2000,rush:false,done:false,note:""},
+{id:5,cust:"機場快閃店",prod:"鳳梨酥",qty:25,deadline:n+12*H,profit:3200,rush:false,done:false,note:"禮盒十入裝"},
+{id:6,cust:"富里農會",prod:"洛神花茶",qty:40,deadline:n+10*H,profit:1600,rush:false,done:false,note:""}
+]};
+
 let orders;
 try{orders=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){orders=null}
 if(!orders||!orders.length)orders=seed();
 let nid=Math.max(0,...orders.map(o=>o.id))+1;
 let startMs=Date.now();
+let statusFilter="all";
+let editId=null;
+let undoStack=[];
+let toastTimer=null;
+
+const notify=msg=>{
+const t=$("toast");
+t.textContent=msg;
+t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>t.classList.remove("show"),2400);
+};
+const pushUndo=()=>{
+undoStack.push(JSON.stringify(orders));
+if(undoStack.length>20)undoStack.shift();
+$("undoBtn").disabled=false;
+};
+const undo=()=>{
+if(!undoStack.length)return;
+orders=JSON.parse(undoStack.pop());
+$("undoBtn").disabled=!undoStack.length;
+render();
+notify("已復原上一步操作");
+};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(orders))}catch(e){}};
+
 class MinHeap{
 constructor(c){this.a=[];this.c=c}
 get size(){return this.a.length}
@@ -195,23 +324,58 @@ pop(){const a=this.a;if(!a.length)return null;const top=a[0],last=a.pop();if(a.l
 }
 const mergeSort=(a,c)=>{if(a.length<2)return a;const m=a.length>>1,l=mergeSort(a.slice(0,m),c),r=mergeSort(a.slice(m),c),o=[];let i=0,j=0;while(i<l.length&&j<r.length)o.push(c(l[i],r[j])<=0?l[i++]:r[j++]);return o.concat(l.slice(i),r.slice(j))};
 const quickSort=(a,c)=>{if(a.length<2)return a;const p=a[a.length>>1],l=[],e=[],g=[];for(const x of a){const d=c(x,p);(d<0?l:d>0?g:e).push(x)}return quickSort(l,c).concat(e,quickSort(g,c))};
-const slack=o=>o.deadline-startMs-proc(o)*6e4;
+
+const slackBase=o=>o.deadline-startMs-proc(o)*M;
 const RULES={
 edf:{name:"Min-Heap(交期)",kind:"heap",cmp:(a,b)=>a.deadline-b.deadline},
-slack:{name:"Min-Heap(寬裕時間)",kind:"heap",cmp:(a,b)=>slack(a)-slack(b)},
+slack:{name:"Min-Heap(寬裕時間)",kind:"heap",cmp:(a,b)=>slackBase(a)-slackBase(b)},
 profit:{name:"Quick Sort(利潤)",kind:"quick",cmp:(a,b)=>b.profit-a.profit},
 spt:{name:"Merge Sort(製程時間)",kind:"merge",cmp:(a,b)=>proc(a)-proc(b)}
 };
-const arrange=list=>{
-const r=RULES[$("rule").value];
+
+const scheduleWith=(list,ruleKey,lineCount)=>{
+const r=RULES[ruleKey];
 const cmp=(a,b)=>(Number(b.rush)-Number(a.rush))||r.cmp(a,b)||(a.id-b.id);
-if(r.kind==="heap"){const h=new MinHeap(cmp),out=[];list.forEach(o=>h.push(o));while(h.size)out.push(h.pop());return out}
-if(r.kind==="quick")return quickSort(list,cmp);
-return mergeSort(list,cmp);
+let sorted;
+if(r.kind==="heap"){const h=new MinHeap(cmp);sorted=[];list.forEach(o=>h.push(o));while(h.size)sorted.push(h.pop())}
+else if(r.kind==="quick")sorted=quickSort(list,cmp);
+else sorted=mergeSort(list,cmp);
+
+const lineEnd=Array.from({length:lineCount},()=>startMs);
+const slots=sorted.map(o=>{
+let best=0;
+for(let m=1;m<lineCount;m++)if(lineEnd[m]<lineEnd[best])best=m;
+const st=lineEnd[best];
+const en=st+proc(o)*M;
+lineEnd[best]=en;
+const slackMin=(o.deadline-en)/M;
+return{o,line:best,start:st,end:en,slackMin,late:en>o.deadline};
+});
+return{slots,maxEnd:Math.max(startMs,...lineEnd),lineEnd};
 };
-const drawGauge=seq=>{
+
+const drawHealth=(slots,waiting,finished,maxEnd,lineCount)=>{
+const total=orders.length;
+const lateCount=slots.filter(s=>s.late).length;
+const ontimePct=waiting.length?Math.round((waiting.length-lateCount)/waiting.length*100):100;
+const donePct=total?Math.round(finished.length/total*100):0;
+const minSlack=slots.length?Math.min(...slots.map(s=>s.slackMin)):null;
+const rushCnt=waiting.filter(o=>o.rush).length;
+
+$("lineChip").textContent=`${lineCount} 條產線運行`;
+$("kpiRate").textContent=ontimePct+"%";
+$("kpiRate").className=ontimePct===100?"ok":ontimePct>=70?"amb":"bad";
+$("kpiDone").textContent=`${finished.length} / ${total} 張已完工 (${donePct}%)`;
+$("kpiBar").style.width=donePct+"%";
+$("kpiRush").textContent=rushCnt+" 張";
+$("kpiSlack").textContent=minSlack===null?"無待產":fmtDur(minSlack);
+$("kpiSlack").className=minSlack===null?"":(minSlack<0?"bad":minSlack<60?"amb":"ok");
+$("kpiSpan").textContent=slots.length?fmtDur((maxEnd-startMs)/M):"0m";
+};
+
+const drawGauge=slots=>{
 const tot={};let sum=0;
-seq.forEach(o=>{tot[o.prod]=(tot[o.prod]||0)+proc(o);sum+=proc(o)});
+slots.forEach(({o})=>{tot[o.prod]=(tot[o.prod]||0)+proc(o);sum+=proc(o)});
 const keys=Object.keys(tot),N=36;
 let s="",acc=0,ki=0;
 for(let i=0;i<N;i++){
@@ -224,14 +388,38 @@ $("gauge").innerHTML=s;
 $("gTot").textContent=(sum/60).toFixed(1)+"h";
 $("legend").innerHTML=keys.map(k=>`<span><i style="background:${PROD[k].c}"></i>${k} ${Math.round(tot[k]/sum*100)}%</span>`).join("")||"目前沒有待處理工單";
 };
-const drawChart=(seq,fin)=>{
-const n=seq.length;
-const late=seq.filter((o,i)=>fin[i]>o.deadline).length;
+
+const drawGantt=(slots,maxEnd,lineCount)=>{
+if(!slots.length){
+$("ganttChip").textContent="無排程";
+$("ganttBox").innerHTML='<div class="empty">目前沒有待處理工單</div>';
+return;
+}
+const span=Math.max(M,maxEnd-startMs);
+$("ganttChip").textContent=`總跨度 ${fmtDur(span/M)}・${fmt(startMs)} ~ ${fmt(maxEnd)}`;
+const ticks=[0,.25,.5,.75,1].map(f=>`<span>${fmtHM(startMs+span*f)}</span>`).join("");
+let rows="";
+for(let m=0;m<lineCount;m++){
+const ls=slots.filter(s=>s.line===m);
+const blks=ls.map(s=>{
+const left=((s.start-startMs)/span*100).toFixed(2);
+const width=Math.max(2,(s.end-s.start)/span*100).toFixed(2);
+const tip=`${s.o.cust}｜${s.o.prod}×${s.o.qty}\n開工：${fmt(s.start)}\n完工：${fmt(s.end)}\n截止：${fmt(s.o.deadline)}${s.late?" (預計逾期)":""}`;
+return`<div class="g-blk${s.late?" late":""}${s.o.rush?" rush":""}" style="left:${left}%;width:${width}%;background:${PROD[s.o.prod].c}" title="${esc(tip)}" onclick="openEdit(${s.o.id})">${PROD[s.o.prod].e} ${esc(s.o.cust)}</div>`;
+}).join("");
+rows+=`<div class="g-row"><div class="g-lbl">${LINE_NAMES[m]}</div><div class="g-track">${blks}</div></div>`;
+}
+$("ganttBox").innerHTML=`<div class="gantt-wrap"><div class="g-axis">${ticks}</div>${rows}</div>`;
+};
+
+const drawChart=slots=>{
+const n=slots.length;
+const late=slots.filter(s=>s.late).length;
 $("cChip").textContent=late?"預計逾期 "+late+" 張":"全部準時";
 $("cChip").className="chip"+(late?" bad":"");
 if(!n){$("chartBox").innerHTML='<div class="empty">目前沒有待處理工單</div>';return}
 const W=600,Ht=240,L=44,R=14,T=14,B=28;
-const fh=fin.map(x=>(x-startMs)/H),dh=seq.map(o=>(o.deadline-startMs)/H);
+const fh=slots.map(s=>(s.end-startMs)/H),dh=slots.map(s=>(s.o.deadline-startMs)/H);
 const mn=Math.floor(Math.min(0,...dh));
 const mx=Math.max(2,Math.ceil(Math.max(...fh,...dh)/2)*2);
 const y=v=>T+(Ht-T-B)*(1-(v-mn)/(mx-mn));
@@ -243,98 +431,343 @@ const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(
 const area=line+` L${x(n)},${Ht-B} L${x(0)},${Ht-B} Z`;
 const dl=dh.map((v,i)=>(i?"L":"M")+x(i+1).toFixed(1)+","+y(v).toFixed(1)).join(" ");
 let dots="";
-seq.forEach((o,i)=>{
-const lt=fin[i]>o.deadline;
-dots+=`<circle cx="${x(i+1)}" cy="${y(dh[i])}" r="4" fill="#f59e0b"><title>${esc(o.cust)} 截止 ${fmt(o.deadline)}</title></circle><circle cx="${x(i+1)}" cy="${y(fh[i])}" r="5" fill="${lt?"#dc2626":"#16a34a"}" stroke="#fff" stroke-width="2"><title>${esc(o.cust)} 預計完工 ${fmt(fin[i])}</title></circle><text x="${x(i+1)}" y="${Ht-8}" font-size="11" text-anchor="middle" fill="#6b7c72">${i+1}</text>`;
+slots.forEach((s,i)=>{
+dots+=`<circle cx="${x(i+1)}" cy="${y(dh[i])}" r="4" fill="#f59e0b"><title>${esc(s.o.cust)} 截止 ${fmt(s.o.deadline)}</title></circle><circle cx="${x(i+1)}" cy="${y(fh[i])}" r="5" fill="${s.late?"#dc2626":"#16a34a"}" stroke="#fff" stroke-width="2"><title>${esc(s.o.cust)} (${LINE_NAMES[s.line]}) 預計完工 ${fmt(s.end)}</title></circle><text x="${x(i+1)}" y="${Ht-8}" font-size="11" text-anchor="middle" fill="#6b7c72">${i+1}</text>`;
 });
 $("chartBox").innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".35"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/><path d="${dl}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>${dots}</svg>`;
 };
-const drawHero=(seq,fin)=>{
-const o=seq[0];
-if(!o){$("heroCard").innerHTML='<div class="empty">目前沒有待處理工單</div>';return}
-const lt=fin[0]>o.deadline;
-$("heroCard").innerHTML=`<div class="hc-h"><b>${PROD[o.prod].e} 生產中・${esc(o.cust)}</b><button class="mini" onclick="completeNext()">完成 ✔</button></div><div class="hc-g"><div><small>品項</small><b>${esc(o.prod)}</b></div><div><small>數量</small><b>${o.qty}</b></div><div><small>預計完工</small><b>${fmt(fin[0])}</b></div></div><div style="margin-top:8px"><span class="bd ${lt?"late":"fin"}" style="margin:0">${lt?"預計逾期":"可準時交貨"}</span></div>`;
+
+const drawHero=(slots,finishedCount)=>{
+const s=slots[0];
+if(!s){
+$("heroCard").innerHTML=finishedCount
+?'<div class="empty">🎉 所有工單已全數完工！</div>'
+:'<div class="empty">目前沒有待處理工單</div>';
+return;
+}
+const o=s.o;
+$("heroCard").innerHTML=`<div class="hc-h"><b>${PROD[o.prod].e} ${LINE_NAMES[s.line]} 生產中・${esc(o.cust)}</b><button class="mini" onclick="completeNext()">完成 ✔</button></div><div class="hc-g"><div><small>品項</small><b>${esc(o.prod)}</b></div><div><small>數量 / 工時</small><b>${o.qty} (${proc(o)}分)</b></div><div><small>預計完工</small><b>${fmt(s.end)}</b></div></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="bd ${s.late?"late":"fin"}" style="margin:0">${s.late?"預計逾期":"可準時交貨"}</span><small style="color:var(--sub)">${o.note?esc(o.note):""}</small></div>`;
 };
-const drawTable=(seq,fin,finished)=>{
+
+const drawTabs=(slots,finished)=>{
+const counts={
+all:slots.length+finished.length,
+wait:slots.length,
+rush:slots.filter(s=>s.o.rush).length,
+late:slots.filter(s=>s.late).length,
+done:finished.length
+};
+const defs=[
+["all","全部"],
+["wait","待處理"],
+["rush","插單"],
+["late","預計逾期"],
+["done","已完成"]
+];
+$("statusTabs").innerHTML=defs.map(([k,lbl])=>`<button class="tab${statusFilter===k?" on":""}" onclick="setFilter('${k}')">${lbl} (${counts[k]})</button>`).join("");
+$("clrDoneBtn").style.display=finished.length?"inline-block":"none";
+};
+
+const drawTable=(slots,finished)=>{
 const kw=$("q").value.trim().toLowerCase();
+const pf=$("prodFilter").value;
+const match=o=>(!kw||o.cust.toLowerCase().includes(kw)||(o.note||"").toLowerCase().includes(kw))&&(!pf||o.prod===pf);
 let rows="";
-seq.forEach((o,i)=>{
-if(kw&&!o.cust.toLowerCase().includes(kw))return;
-const lt=fin[i]>o.deadline;
-rows+=`<tr><td>${i+1}</td><td class="nm">${esc(o.cust)}</td><td>${PROD[o.prod].e} ${esc(o.prod)}</td><td>${o.qty}</td><td>${proc(o)}</td><td><input type="datetime-local" value="${toLocal(o.deadline)}" onchange="upd(${o.id},'deadline',this.value)"></td><td>NT$ ${o.profit.toLocaleString()}</td><td><input type="checkbox" ${o.rush?"checked":""} onchange="upd(${o.id},'rush',this.checked)"></td><td>${fmt(fin[i])}${lt?'<span class="bd late">逾期</span>':""}</td><td><span class="bd ${i===0?"run":"wait"}">${i===0?"生產中":"排隊中"}</span></td><td class="noprint"><button class="del" onclick="del(${o.id})">刪除</button></td></tr>`;
+
+if(statusFilter!=="done"){
+slots.forEach((s,i)=>{
+const o=s.o;
+if(!match(o))return;
+if(statusFilter==="rush"&&!o.rush)return;
+if(statusFilter==="late"&&!s.late)return;
+const isRunning=s.start===startMs;
+const slkCls=s.slackMin<0?"bad":s.slackMin<60?"amb":"ok";
+rows+=`<tr>
+<td>${i+1}</td>
+<td><span class="bd line">${LINE_NAMES[s.line]}</span></td>
+<td><span class="nm">${esc(o.cust)}</span>${o.note?`<small class="note-sub" title="${esc(o.note)}">${esc(o.note)}</small>`:""}</td>
+<td>${PROD[o.prod].e} ${esc(o.prod)}</td>
+<td>${o.qty}</td>
+<td>${proc(o)} 分</td>
+<td><small>${fmtHM(s.start)} →</small> <b>${fmt(s.end)}</b>${s.late?'<span class="bd late">逾期</span>':""}</td>
+<td><input type="datetime-local" value="${toLocal(o.deadline)}" onchange="upd(${o.id},'deadline',this.value)"></td>
+<td><b class="${slkCls}">${fmtDur(s.slackMin)}</b></td>
+<td>NT$ ${o.profit.toLocaleString()}</td>
+<td><input type="checkbox" ${o.rush?"checked":""} onchange="upd(${o.id},'rush',this.checked)"></td>
+<td><span class="bd ${isRunning?"run":"wait"}">${isRunning?"生產中":"排隊中"}</span></td>
+<td class="noprint">
+<button class="mini-ghost" onclick="toggleDone(${o.id})">完工</button>
+<button class="mini-ghost" onclick="openEdit(${o.id})">編輯</button>
+<button class="del" onclick="del(${o.id})">刪除</button>
+</td>
+</tr>`;
 });
+}
+
+if(statusFilter==="all"||statusFilter==="done"){
 finished.forEach(o=>{
-if(kw&&!o.cust.toLowerCase().includes(kw))return;
-rows+=`<tr class="dn"><td>-</td><td class="nm">${esc(o.cust)}</td><td>${PROD[o.prod].e} ${esc(o.prod)}</td><td>${o.qty}</td><td>${proc(o)}</td><td>${fmt(o.deadline)}</td><td>NT$ ${o.profit.toLocaleString()}</td><td>${o.rush?'<span class="bd rush">插單</span>':""}</td><td>-</td><td><span class="bd fin">已完成</span></td><td class="noprint"><button class="del" onclick="del(${o.id})">刪除</button></td></tr>`;
+if(!match(o))return;
+rows+=`<tr class="dn">
+<td>-</td>
+<td>-</td>
+<td><span class="nm">${esc(o.cust)}</span>${o.note?`<small class="note-sub">${esc(o.note)}</small>`:""}</td>
+<td>${PROD[o.prod].e} ${esc(o.prod)}</td>
+<td>${o.qty}</td>
+<td>${proc(o)} 分</td>
+<td>-</td>
+<td>${fmt(o.deadline)}</td>
+<td>-</td>
+<td>NT$ ${o.profit.toLocaleString()}</td>
+<td>${o.rush?'<span class="bd rush">插單</span>':""}</td>
+<td><span class="bd fin">已完成</span></td>
+<td class="noprint">
+<button class="mini-ghost" onclick="toggleDone(${o.id})">復原</button>
+<button class="mini-ghost" onclick="openEdit(${o.id})">編輯</button>
+<button class="del" onclick="del(${o.id})">刪除</button>
+</td>
+</tr>`;
 });
-$("body").innerHTML=rows||'<tr><td colspan="11" class="empty">沒有符合的工單</td></tr>';
+}
+$("body").innerHTML=rows||'<tr><td colspan="13" class="empty">沒有符合條件的工單</td></tr>';
 };
-const drawProducts=seq=>{
+
+const drawProducts=slots=>{
 const m={};
-Object.keys(PROD).forEach(k=>m[k]={q:0,min:0});
-seq.forEach(o=>{m[o.prod].q+=o.qty;m[o.prod].min+=proc(o)});
+const pf=$("prodFilter").value;
+Object.keys(PROD).forEach(k=>m[k]={q:0,min:0,profit:0});
+slots.forEach(({o})=>{m[o.prod].q+=o.qty;m[o.prod].min+=proc(o);m[o.prod].profit+=o.profit});
 const mx=Math.max(1,...Object.values(m).map(v=>v.min));
-$("prodList").innerHTML=Object.keys(PROD).map(k=>`<div class="pr"><div class="ic">${PROD[k].e}</div><div class="mid"><b>${k}</b><div class="bar"><i style="width:${m[k].min/mx*100}%;background:${PROD[k].c}"></i></div></div><div style="text-align:right"><b>${m[k].q}</b><br><small>${m[k].min} 分</small></div></div>`).join("");
+$("prodList").innerHTML=Object.keys(PROD).map(k=>`<div class="pr${pf===k?" active":""}" onclick="toggleProdFilter('${k}')"><div class="ic">${PROD[k].e}</div><div class="mid"><b>${k}</b> <small>NT$ ${m[k].profit.toLocaleString()}</small><div class="bar"><i style="width:${m[k].min/mx*100}%;background:${PROD[k].c}"></i></div></div><div style="text-align:right"><b>${m[k].q}</b><br><small>${m[k].min} 分</small></div></div>`).join("");
 };
+
 const render=()=>{
 const sv=new Date($("start").value).getTime();
 startMs=isNaN(sv)?Date.now():sv;
+const lineCount=parseInt($("lines").value,10)||1;
 const waiting=orders.filter(o=>!o.done),finished=orders.filter(o=>o.done);
-const seq=arrange(waiting);
-const fin=[];let t=startMs;
-seq.forEach(o=>{t+=proc(o)*6e4;fin.push(t)});
-const late=seq.filter((o,i)=>fin[i]>o.deadline).length;
+const {slots,maxEnd}=scheduleWith(waiting,$("rule").value,lineCount);
+const late=slots.filter(s=>s.late).length;
+
 $("sWait").textContent=waiting.length;
-$("sWaitN").textContent="預計逾期 "+late+" 張";
+$("sWaitN").textContent=late?"預計逾期 "+late+" 張":"全部可準時完工";
 $("sWaitN").className=late?"bad":"ok";
-$("sProfit").textContent="NT$ "+seq.reduce((s,o)=>s+o.profit,0).toLocaleString();
-$("sEnd").textContent=seq.length?"預計全部完工 "+fmt(t):"目前沒有待處理工單";
-$("algo").textContent=RULES[$("rule").value].name;
-drawGauge(seq);drawChart(seq,fin);drawHero(seq,fin);drawTable(seq,fin,finished);drawProducts(seq);
+$("sProfit").textContent="NT$ "+waiting.reduce((s,o)=>s+o.profit,0).toLocaleString();
+$("sEnd").textContent=slots.length?"預計全部完工 "+fmt(maxEnd):"目前沒有待處理工單";
+$("algo").textContent=`${RULES[$("rule").value].name} × ${lineCount}線`;
+
+drawHealth(slots,waiting,finished,maxEnd,lineCount);
+drawGauge(slots);
+drawGantt(slots,maxEnd,lineCount);
+drawChart(slots);
+drawHero(slots,finished.length);
+drawTabs(slots,finished);
+drawTable(slots,finished);
+drawProducts(slots);
 save();
 };
+
+const setFilter=f=>{statusFilter=f;render()};
+const toggleProdFilter=k=>{$("prodFilter").value=$("prodFilter").value===k?"":k;render()};
+
 const upd=(id,f,v)=>{
 const o=orders.find(x=>x.id===id);
 if(!o)return;
-if(f==="deadline"){const ms=new Date(v).getTime();if(!isNaN(ms))o.deadline=ms}else o[f]=v;
+pushUndo();
+if(f==="deadline"){const ms=new Date(v).getTime();if(!isNaN(ms))o.deadline=ms}
+else o[f]=v;
 render();
 };
-const del=id=>{orders=orders.filter(o=>o.id!==id);render()};
-const openAdd=()=>{$("dDl").value=toLocal(Date.now()+6*H);$("dlg").showModal()};
-const addOrder=()=>{
+const toggleDone=id=>{
+const o=orders.find(x=>x.id===id);
+if(!o)return;
+pushUndo();
+o.done=!o.done;
+render();
+notify(o.done?`已完成「${o.cust}」`:`已將「${o.cust}」移回待產`);
+};
+const del=id=>{
+const o=orders.find(x=>x.id===id);
+if(!o)return;
+pushUndo();
+orders=orders.filter(x=>x.id!==id);
+render();
+notify(`已刪除「${o.cust}」`);
+};
+const clearDone=()=>{
+const cnt=orders.filter(o=>o.done).length;
+if(!cnt)return;
+pushUndo();
+orders=orders.filter(o=>!o.done);
+render();
+notify(`已清除 ${cnt} 筆已完成工單`);
+};
+
+const openAdd=()=>{
+editId=null;
+$("dlgTitle").textContent="新增訂單";
+$("dlgSubmit").textContent="新增";
+$("dCust").value="新客戶";
+$("dProd").value="花蓮麻糬";
+$("dQty").value=10;
+$("dDl").value=toLocal(Date.now()+6*H);
+$("dProfit").value=1000;
+$("dNote").value="";
+$("dRush").checked=false;
+$("dlg").showModal();
+};
+const openEdit=id=>{
+const o=orders.find(x=>x.id===id);
+if(!o)return;
+editId=id;
+$("dlgTitle").textContent="編輯訂單";
+$("dlgSubmit").textContent="儲存變更";
+$("dCust").value=o.cust;
+$("dProd").value=o.prod;
+$("dQty").value=o.qty;
+$("dDl").value=toLocal(o.deadline);
+$("dProfit").value=o.profit;
+$("dNote").value=o.note||"";
+$("dRush").checked=!!o.rush;
+$("dlg").showModal();
+};
+const saveOrder=()=>{
 const qty=parseInt($("dQty").value,10),dl=new Date($("dDl").value).getTime();
 if(!qty||qty<1||isNaN(dl)){alert("請輸入正確的數量與截止時間");return}
-orders.push({id:nid++,cust:$("dCust").value.trim()||"未命名客戶",prod:$("dProd").value,qty,deadline:dl,profit:parseInt($("dProfit").value,10)||0,rush:$("dRush").checked,done:false});
-$("dRush").checked=false;
+const payload={
+cust:$("dCust").value.trim()||"未命名客戶",
+prod:$("dProd").value,
+qty,
+deadline:dl,
+profit:Math.max(0,parseInt($("dProfit").value,10)||0),
+note:$("dNote").value.trim(),
+rush:$("dRush").checked
+};
+pushUndo();
+if(editId===null){
+orders.push({id:nid++,done:false,...payload});
+notify(`已新增「${payload.cust}」工單`);
+}else{
+const o=orders.find(x=>x.id===editId);
+if(o)Object.assign(o,payload);
+notify(`已更新「${payload.cust}」工單`);
+}
 $("dlg").close();
 render();
 };
+
 const completeNext=()=>{
-const seq=arrange(orders.filter(o=>!o.done));
-if(!seq.length)return;
-const o=seq[0];
-const fin=startMs+proc(o)*6e4;
-o.done=true;
-$("start").value=toLocal(fin);
+const lineCount=parseInt($("lines").value,10)||1;
+const {slots}=scheduleWith(orders.filter(o=>!o.done),$("rule").value,lineCount);
+if(!slots.length)return;
+pushUndo();
+slots[0].o.done=true;
+if(lineCount===1)$("start").value=toLocal(slots[0].end);
 render();
+notify(`已完工「${slots[0].o.cust}」`);
 };
+
+const openCompare=()=>{
+const lineCount=parseInt($("lines").value,10)||1;
+const waiting=orders.filter(o=>!o.done);
+$("cmpInfo").textContent=`待處理 ${waiting.length} 筆・${lineCount} 條產線`;
+if(!waiting.length){
+$("cmpBody").innerHTML='<tr><td colspan="6" class="empty">目前沒有待處理工單可比較</td></tr>';
+$("cmpDlg").showModal();
+return;
+}
+const res=Object.keys(RULES).map(k=>{
+const {slots,maxEnd}=scheduleWith(waiting,k,lineCount);
+const lateCnt=slots.filter(s=>s.late).length;
+const tardiness=slots.reduce((s,x)=>s+Math.max(0,(x.end-x.o.deadline)/M),0);
+const ontimeProfit=slots.reduce((s,x)=>s+(x.late?0:x.o.profit),0);
+return{k,name:RULES[k].name,lateCnt,tardiness,maxEnd,ontimeProfit};
+});
+const best=[...res].sort((a,b)=>(a.lateCnt-b.lateCnt)||(a.tardiness-b.tardiness)||(b.ontimeProfit-a.ontimeProfit))[0];
+$("cmpBody").innerHTML=res.map(r=>{
+const isBest=r.k===best.k;
+const isCur=$("rule").value===r.k;
+return`<tr class="${isBest?"cmp-best":""}">
+<td><b>${r.name}</b> ${isBest?'<span class="bd fin">推薦</span>':""} ${isCur?'<span class="bd line">使用中</span>':""}</td>
+<td><b class="${r.lateCnt?"bad":"ok"}">${r.lateCnt} 張</b></td>
+<td>${Math.round(r.tardiness)} 分</td>
+<td>${fmt(r.maxEnd)}</td>
+<td>NT$ ${r.ontimeProfit.toLocaleString()}</td>
+<td><button class="mini" onclick="applyRule('${r.k}')">套用</button></td>
+</tr>`;
+}).join("");
+$("cmpDlg").showModal();
+};
+const applyRule=k=>{
+$("rule").value=k;
+$("cmpDlg").close();
+render();
+notify(`已套用「${RULES[k].name}」`);
+};
+
 const exportJson=()=>{
 const a=document.createElement("a");
 a.href=URL.createObjectURL(new Blob([JSON.stringify(orders,null,2)],{type:"application/json"}));
 a.download="orders.json";
 a.click();
 URL.revokeObjectURL(a.href);
+notify("已匯出 JSON 檔案");
 };
+
+const importJson=input=>{
+const file=input.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const data=JSON.parse(reader.result);
+if(!Array.isArray(data))throw new Error("格式須為訂單陣列");
+const valid=data.map((o,idx)=>{
+if(!o||typeof o!=="object"||!PROD[o.prod])throw new Error(`第 ${idx+1} 筆品項無效`);
+const qty=parseInt(o.qty,10),dl=Number(o.deadline);
+if(!qty||qty<1||!Number.isFinite(dl))throw new Error(`第 ${idx+1} 筆數量或截止時間無效`);
+return{
+id:Number(o.id)||idx+1,
+cust:String(o.cust||"未命名客戶"),
+prod:o.prod,
+qty,
+deadline:dl,
+profit:Math.max(0,Number(o.profit)||0),
+rush:Boolean(o.rush),
+done:Boolean(o.done),
+note:String(o.note||"")
+};
+});
+pushUndo();
+orders=valid;
+nid=Math.max(0,...orders.map(o=>o.id))+1;
+render();
+notify(`成功匯入 ${orders.length} 筆工單`);
+}catch(err){
+alert("匯入失敗："+err.message);
+}finally{
+input.value="";
+}
+};
+reader.readAsText(file);
+};
+
 const resetAll=()=>{
+pushUndo();
 orders=seed();
 nid=orders.length+1;
 $("start").value=toLocal(Date.now());
+$("prodFilter").value="";
+statusFilter="all";
 render();
+notify("已重設為範例資料");
 };
-$("dProd").innerHTML=Object.keys(PROD).map(p=>`<option value="${p}">${PROD[p].e} ${p}(${PROD[p].t} 分/單位)</option>`).join("");
+
+const prodOpts=Object.keys(PROD).map(p=>`<option value="${p}">${PROD[p].e} ${p} (${PROD[p].t} 分/單位)</option>`).join("");
+$("dProd").innerHTML=prodOpts;
+$("prodFilter").innerHTML='<option value="">全部品項</option>'+Object.keys(PROD).map(p=>`<option value="${p}">${PROD[p].e} ${p}</option>`).join("");
 const hr=new Date().getHours();
-$("hi").textContent=(hr<11?"早安":hr<18?"午安":"晚安")+"!👋";
-$("wDate").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+$("hi").textContent=(hr<11?"早安":hr<18?"午安":"晚安")+"！👋";
+$("todayDate").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
 $("start").value=toLocal(Date.now());
 render();
 </script>
