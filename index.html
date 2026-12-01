@@ -1,0 +1,344 @@
+import javax.swing.*;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.*;
+import java.util.List;
+
+public class GiftWorkshopScheduler extends JFrame {
+
+    // ==================== 1. 資料模型與演算法結構 ====================
+    static class GiftSpec {
+        String name;
+        int hoursPerBatch; // 每 1 單位(箱/盒)所需產線工時(小時)
+
+        public GiftSpec(String name, int hoursPerBatch) {
+            this.name = name;
+            this.hoursPerBatch = hoursPerBatch;
+        }
+    }
+
+    static class Order implements Comparable<Order> {
+        String orderId;
+        String channel;      // 來源通路（如：電商、團購、門市）
+        String giftName;
+        int quantity;        // 訂購數量(箱/盒)
+        int deadlineHour;   // 距離交貨截止的小時數 (EDD 排序依據)
+
+        public Order(String orderId, String channel, String giftName, int quantity, int deadlineHour) {
+            this.orderId = orderId;
+            this.channel = channel;
+            this.giftName = giftName;
+            this.quantity = quantity;
+            this.deadlineHour = deadlineHour;
+        }
+
+        // Min-Heap 排序：截止時間越短越優先 (Earliest Due Date)
+        @Override
+        public int compareTo(Order other) {
+            return Integer.compare(this.deadlineHour, other.deadlineHour);
+        }
+    }
+
+    static class ScheduleResult {
+        int sequence;
+        Order order;
+        int workHoursNeeded;
+        int startHour;
+        int finishHour;
+        boolean onTime;
+
+        public ScheduleResult(int sequence, Order order, int workHoursNeeded,
+                              int startHour, int finishHour, boolean onTime) {
+            this.sequence = sequence;
+            this.order = order;
+            this.workHoursNeeded = workHoursNeeded;
+            this.startHour = startHour;
+            this.finishHour = finishHour;
+            this.onTime = onTime;
+        }
+    }
+
+    // ==================== 2. 核心資料結構 ====================
+    // Hash Map：快速查詢各伴手禮品項的製程耗時 O(1)
+    private final Map<String, GiftSpec> giftCatalog = new HashMap<>();
+    // Min-Heap：依交貨截止時間自動排序待排程訂單 O(log N)
+    private final PriorityQueue<Order> orderHeap = new PriorityQueue<>();
+
+    private int orderSeqCounter = 104;
+
+    // ==================== 3. GUI 元件 ====================
+    private JComboBox<String> cmbChannel;
+    private JComboBox<String> cmbGift;
+    private JTextField txtQty;
+    private JTextField txtDeadline;
+
+    private DefaultTableModel pendingTableModel;
+    private DefaultTableModel scheduleTableModel;
+    private JTextArea summaryArea;
+
+    public GiftWorkshopScheduler() {
+        setTitle("花東伴手禮工坊訂單與產線智慧排程系統 (EDD 演算法 + GUI)");
+        setSize(1120, 680);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        initGiftCatalog();
+        initSampleOrders();
+        initUI();
+        refreshPendingTable();
+        runEDDScheduling(); // 啟動時先產生初始排程結果
+    }
+
+    private void initGiftCatalog() {
+        giftCatalog.put("剝皮辣椒禮盒", new GiftSpec("剝皮辣椒禮盒", 2));
+        giftCatalog.put("花蓮手工麻糬", new GiftSpec("花蓮手工麻糬", 1));
+        giftCatalog.put("紅烏龍茶酥", new GiftSpec("紅烏龍茶酥", 2));
+        giftCatalog.put("小米脆餅", new GiftSpec("小米脆餅", 1));
+    }
+
+    private void initSampleOrders() {
+        orderHeap.offer(new Order("O101", "旅行社團購", "剝皮辣椒禮盒", 4, 14));
+        orderHeap.offer(new Order("O102", "電商平台", "花蓮手工麻糬", 5, 6));
+        orderHeap.offer(new Order("O103", "台東門市預訂", "紅烏龍茶酥", 3, 10));
+    }
+
+    // ==================== 4. GUI 介面建置 ====================
+    private void initUI() {
+        setLayout(new BorderLayout(10, 10));
+
+        // 頂部標題列
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBackground(new Color(44, 62, 80));
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+
+        JLabel titleLabel = new JLabel("花東伴手禮工坊｜訂單與產線排程系統");
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setFont(new Font("Microsoft JhengHei", Font.BOLD, 18));
+
+        JLabel specLabel = new JLabel("品項工時：剝皮辣椒 2h/箱、手工麻糬 1h/箱、紅烏龍茶酥 2h/箱、小米脆餅 1h/箱");
+        specLabel.setForeground(new Color(214, 234, 248));
+        specLabel.setFont(new Font("Microsoft JhengHei", Font.PLAIN, 13));
+
+        headerPanel.add(titleLabel, BorderLayout.WEST);
+        headerPanel.add(specLabel, BorderLayout.EAST);
+        add(headerPanel, BorderLayout.NORTH);
+
+        // 左側：新增訂單表單
+        add(createOrderInputPanel(), BorderLayout.WEST);
+
+        // 右側：上方待排程訂單 + 中間 EDD 排程結果 + 下方排程分析摘要
+        JSplitPane rightSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        rightSplit.setResizeWeight(0.32);
+
+        JPanel topRight = new JPanel(new BorderLayout());
+        topRight.add(createPendingTablePanel(), BorderLayout.CENTER);
+
+        JSplitPane bottomSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        bottomSplit.setResizeWeight(0.68);
+        bottomSplit.setTopComponent(createScheduleTablePanel());
+        bottomSplit.setBottomComponent(createSummaryPanel());
+
+        rightSplit.setTopComponent(topRight);
+        rightSplit.setBottomComponent(bottomSplit);
+        add(rightSplit, BorderLayout.CENTER);
+    }
+
+    private JPanel createOrderInputPanel() {
+        JPanel panel = new JPanel(new GridLayout(6, 2, 8, 10));
+        panel.setPreferredSize(new Dimension(310, 0));
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(5, 10, 5, 5),
+                BorderFactory.createTitledBorder(
+                        BorderFactory.createLineBorder(new Color(52, 152, 219)),
+                        "新增客戶訂單 (Min-Heap)",
+                        TitledBorder.LEFT, TitledBorder.TOP,
+                        new Font("Microsoft JhengHei", Font.BOLD, 14))
+        ));
+
+        cmbChannel = new JComboBox<>(new String[]{"電商平台", "旅行社團購", "飯店合作", "門市預訂"});
+        cmbGift = new JComboBox<>(giftCatalog.keySet().toArray(new String[0]));
+        txtQty = new JTextField("3");
+        txtDeadline = new JTextField("4");
+
+        JButton btnAdd = new JButton("加入訂單並重新排程");
+        btnAdd.setBackground(new Color(41, 128, 185));
+        btnAdd.setForeground(Color.WHITE);
+        btnAdd.setFont(new Font("Microsoft JhengHei", Font.BOLD, 13));
+        btnAdd.addActionListener(e -> handleAddOrder());
+
+        JButton btnClear = new JButton("清空所有訂單");
+        btnClear.setFont(new Font("Microsoft JhengHei", Font.PLAIN, 13));
+        btnClear.addActionListener(e -> handleClearOrders());
+
+        panel.add(new JLabel("訂單通路："));
+        panel.add(cmbChannel);
+        panel.add(new JLabel("伴手禮品項："));
+        panel.add(cmbGift);
+        panel.add(new JLabel("訂購數量(箱)："));
+        panel.add(txtQty);
+        panel.add(new JLabel("交貨期限(小時)："));
+        panel.add(txtDeadline);
+        panel.add(btnAdd);
+        panel.add(btnClear);
+
+        return panel;
+    }
+
+    private JPanel createPendingTablePanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(Color.GRAY),
+                "待排程訂單池 (依截止時間 Min-Heap 排序)",
+                TitledBorder.LEFT, TitledBorder.TOP,
+                new Font("Microsoft JhengHei", Font.BOLD, 13)));
+
+        String[] cols = {"訂單編號", "通路", "品項", "數量(箱)", "截止期限(小時)"};
+        pendingTableModel = new DefaultTableModel(cols, 0);
+        JTable table = new JTable(pendingTableModel);
+        table.setRowHeight(22);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel createScheduleTablePanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(Color.GRAY),
+                "EDD 產線排程結果 (Earliest Due Date 演算法輸出)",
+                TitledBorder.LEFT, TitledBorder.TOP,
+                new Font("Microsoft JhengHei", Font.BOLD, 13)));
+
+        String[] cols = {"排程順序", "訂單編號", "品項", "數量", "製程耗時", "開工~完工", "截止期限", "交期狀態"};
+        scheduleTableModel = new DefaultTableModel(cols, 0);
+        JTable table = new JTable(scheduleTableModel);
+        table.setRowHeight(24);
+
+        // 交期狀態上色
+        table.getColumnModel().getColumn(7).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tbl, Object val, boolean isSel, boolean hasFocus, int row, int col) {
+                Component c = super.getTableCellRendererComponent(tbl, val, isSel, hasFocus, row, col);
+                String status = val != null ? val.toString() : "";
+                if (status.contains("逾期")) {
+                    c.setForeground(new Color(192, 57, 43));
+                    c.setFont(c.getFont().deriveFont(Font.BOLD));
+                } else {
+                    c.setForeground(new Color(39, 174, 96));
+                    c.setFont(c.getFont().deriveFont(Font.BOLD));
+                }
+                return c;
+            }
+        });
+
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel createSummaryPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(Color.GRAY),
+                "排程分析與演算法說明",
+                TitledBorder.LEFT, TitledBorder.TOP,
+                new Font("Microsoft JhengHei", Font.BOLD, 13)));
+
+        summaryArea = new JTextArea();
+        summaryArea.setEditable(false);
+        summaryArea.setFont(new Font("Microsoft JhengHei", Font.PLAIN, 13));
+        panel.add(new JScrollPane(summaryArea), BorderLayout.CENTER);
+        return panel;
+    }
+
+    // ==================== 5. 業務操作與 EDD 排程演算法 ====================
+    private void handleAddOrder() {
+        try {
+            String channel = (String) cmbChannel.getSelectedItem();
+            String gift = (String) cmbGift.getSelectedItem();
+            int qty = Integer.parseInt(txtQty.getText().trim());
+            int deadline = Integer.parseInt(txtDeadline.getText().trim());
+
+            if (qty <= 0 || deadline <= 0) throw new NumberFormatException();
+
+            String id = "O" + (orderSeqCounter++);
+            orderHeap.offer(new Order(id, channel, gift, qty, deadline));
+
+            refreshPendingTable();
+            runEDDScheduling();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "請輸入大於 0 的整數數量與截止小時數！", "輸入提示", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void handleClearOrders() {
+        orderHeap.clear();
+        refreshPendingTable();
+        scheduleTableModel.setRowCount(0);
+        summaryArea.setText("目前無待排程訂單。可於左側新增訂單測試 EDD 排程。\n");
+    }
+
+    private void refreshPendingTable() {
+        pendingTableModel.setRowCount(0);
+        List<Order> tempList = new ArrayList<>(orderHeap);
+        Collections.sort(tempList);
+        for (Order o : tempList) {
+            pendingTableModel.addRow(new Object[]{
+                    o.orderId, o.channel, o.giftName, o.quantity, o.deadlineHour + " hr"
+            });
+        }
+    }
+
+    // 核心演算法：複製 Min-Heap 進行 EDD 模擬排程，保留原始佇列狀態
+    private void runEDDScheduling() {
+        scheduleTableModel.setRowCount(0);
+        if (orderHeap.isEmpty()) {
+            summaryArea.setText("尚無訂單可排程。\n");
+            return;
+        }
+
+        PriorityQueue<Order> heapCopy = new PriorityQueue<>(orderHeap);
+        List<ScheduleResult> results = new ArrayList<>();
+        int currentHour = 0;
+        int seq = 1;
+        int delayedCount = 0;
+
+        while (!heapCopy.isEmpty()) {
+            Order currentOrder = heapCopy.poll(); // 取出截止時間最短的訂單
+            GiftSpec spec = giftCatalog.get(currentOrder.giftName); // Hash Map O(1) 查製程工時
+            int duration = spec.hoursPerBatch * currentOrder.quantity;
+
+            int start = currentHour;
+            int finish = start + duration;
+            boolean onTime = finish <= currentOrder.deadlineHour;
+            if (!onTime) delayedCount++;
+
+            results.add(new ScheduleResult(seq++, currentOrder, duration, start, finish, onTime));
+            currentHour = finish;
+        }
+
+        for (ScheduleResult r : results) {
+            scheduleTableModel.addRow(new Object[]{
+                    "第 " + r.sequence + " 順位",
+                    r.order.orderId,
+                    r.order.giftName,
+                    r.order.quantity + " 箱",
+                    r.workHoursNeeded + " hr",
+                    r.startHour + "h ~ " + r.finishHour + "h",
+                    r.order.deadlineHour + " hr",
+                    r.onTime ? "準時可交貨" : "交期逾期風險"
+            });
+        }
+
+        summaryArea.setText(String.format(
+                "總排程訂單數：%d 筆｜產線總累積工時：%d 小時｜準時訂單：%d 筆｜逾期風險訂單：%d 筆\n" +
+                "說明：系統以 Min-Heap 依「交貨截止時間」由近到遠排序，並透過 Hash Map 查詢品項製程耗時，" +
+                "逐筆計算累積完工時間是否早於截止期限。",
+                results.size(), currentHour, results.size() - delayedCount, delayedCount
+        ));
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new GiftWorkshopScheduler().setVisible(true));
+    }
+}
